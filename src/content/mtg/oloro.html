@@ -1,0 +1,326 @@
+---
+# La pagina del mazzo è un documento HTML completo, fatto a parte, e si
+# pubblica così com'è. «html» spegne Nunjucks: il CSS qui sotto contiene
+# «{#M{», che Nunjucks prenderebbe per l'inizio di un commento.
+templateEngineOverride: html
+nome: "Oloro, Ageless Ascetic"
+formato: "Commander"
+colori: "Bianco, blu e nero"
+coloriEn: "White, blue and black"
+sommario: "100 carte · bracket 3, nessun Game Changer"
+sommarioEn: "100 cards · bracket 3, no Game Changers"
+ordine: 1
+---
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mazzo Oloro Commander</title>
+<meta name="description" content="Lista interattiva di un mazzo Commander di Magic: The Gathering guidato da Oloro, Ageless Ascetic, divisa per categorie. Passando il cursore su un nome compare l'immagine della carta; cliccando si apre una vista grande con i link a Scryfall e Cardmarket. Mostra il prezzo in euro di ogni carta e il totale del mazzo, come le liste di Moxfield o Archidekt.">
+<style>
+@font-face{font-family:Cinzel;font-style:normal;font-weight:700;font-display:swap;src:url(../../assets/font/cinzel-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Cinzel;font-style:normal;font-weight:700;font-display:swap;src:url(../../assets/font/cinzel-700-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Source Sans 3";font-style:normal;font-weight:400 700;font-display:swap;src:url(../../assets/font/source-sans-3-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Source Sans 3";font-style:normal;font-weight:400 700;font-display:swap;src:url(../../assets/font/source-sans-3-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1017);--ink:light-dark(#141821,#e6ebf3);--mute:light-dark(#5a6474,#98a3b5);--line:light-dark(#e3e7ed,#232b38);--slot:light-dark(#eef1f5,#161c27);--hi:light-dark(#e8f0fc,#15233a);--acc:light-dark(#1b67cc,#7db3ff);--band:light-dark(#10314f,#0a192b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+img{max-width:100%}
+a{color:var(--acc)}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff}
+.torna{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 20px;margin:-10px 0 10px;font-size:15px}
+.torna a{display:inline-flex;align-items:center;min-height:32px;color:#c3cfdd;text-decoration:none}
+.torna a:hover{color:#fff;text-decoration:underline}
+.torna a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.pips{display:flex;gap:6px;margin:0 0 12px}
+.pips i{width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgb(255 255 255/.4)}
+.w{background:#f6efd2}.u{background:#2b7fd0}.k{background:#2a2321}
+h1{font:700 clamp(32px,5.4vw,52px)/1.05 Cinzel,Georgia,serif;margin:0}
+.sub{margin:10px 0 0;color:#c3cfdd;font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;margin-top:22px}
+.sum{margin:0;font-size:22px;font-weight:600;line-height:1.25}
+.sum small{display:block;margin-top:2px;font-size:14px;font-weight:400;color:#c3cfdd}
+.tools{display:flex;flex-wrap:wrap;gap:10px}
+.tools button{min-height:44px;padding:0 16px;border:1px solid rgb(255 255 255/.3);border-radius:10px;background:rgb(255 255 255/.08);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.tools button[aria-pressed=true]{background:#fff;color:#10314f;border-color:#fff}
+.tools button:disabled{opacity:.45;cursor:default}
+.tools button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.seg{display:flex}.seg button:first-child{border-radius:10px 0 0 10px}.seg button:last-child{border-radius:0 10px 10px 0;margin-left:-1px}
+.hint{margin:16px 0 0;color:#c3cfdd;font-size:15px}
+@media (hover:none){.mouse{display:none}}@media (hover:hover){.touch{display:none}}
+</style>
+<header class="band"><div class="wrap">
+<nav class="torna" aria-label="Ritorno al sito"><a href="../../#mtg">← Tutti i mazzi</a><a href="../../">La Prassi o il Nulla</a></nav>
+<p class="pips" role="img" aria-label="Colori: bianco, blu e nero"><i class="w"></i><i class="u"></i><i class="k"></i></p>
+<h1>Oloro, Ageless Ascetic</h1>
+<p class="sub">Mazzo Commander bianco-blu-nero · 100 carte · bracket 3, nessun Game Changer</p>
+<div class="row">
+<p class="sum" id="tot">Carico i prezzi da Scryfall…</p>
+<div class="tools">
+<div class="seg" role="group" aria-label="Ordine della lista"><button type="button" id="bc" aria-pressed="true">Per categoria</button><button type="button" id="bp" aria-pressed="false" disabled>Per prezzo</button></div>
+<button type="button" id="cp">Copia lista</button>
+</div>
+</div>
+<p class="hint"><span class="mouse">Passa il cursore su un nome per vedere la carta. Clicca per ingrandirla e aprirla su Scryfall o Cardmarket.</span><span class="touch">Tocca un nome per vedere la carta e aprirla su Scryfall o Cardmarket.</span></p>
+</div></header>
+
+<style>
+#M{display:grid;gap:clamp(22px,3vw,44px);align-items:start}
+@media (min-width:640px){#M{grid-template-columns:minmax(200px,300px) minmax(0,1fr)}#pv{position:sticky;top:16px}}
+#pv{display:grid;gap:12px;justify-items:center}
+.frame{position:relative;width:100%;aspect-ratio:488/680;border-radius:4.6%/3.3%;overflow:hidden;background:var(--slot);display:grid;place-items:center;text-align:center;box-shadow:0 10px 28px rgb(0 0 0/.18)}
+.frame>span{padding:16px;color:var(--mute);font-weight:600}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .15s}
+.frame img.ok{opacity:1}
+.miss{position:absolute;inset:0;margin:0;padding:18px;display:grid;place-items:center;background:var(--slot);font-size:14px;line-height:1.4}
+@media (max-width:639px){#pv .frame{width:min(64vw,260px)}}
+.cap{margin:0;text-align:center;display:grid;gap:2px}
+.cap b{font-size:18px;line-height:1.25}.cap span{color:var(--mute);font-size:15px}
+#L{columns:250px;column-gap:clamp(20px,3vw,40px)}
+#L section{break-inside:avoid;margin:0 0 24px}
+#L.price{columns:auto}#L.price ul{columns:250px;column-gap:clamp(20px,3vw,40px)}#L.price li{break-inside:avoid}
+h2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 10px;margin:0 0 4px;padding-bottom:6px;border-bottom:1px solid var(--line);font-size:18px;line-height:1.2}
+h2 small{font-size:14px;font-weight:400;color:var(--mute);white-space:nowrap}
+ul{list-style:none;margin:0;padding:0}
+.c{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:calc(100% + 16px);margin:0 -8px;min-height:40px;padding:8px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.c:hover,.c.on{background:var(--hi)}.c:hover .n,.c.on .n{color:var(--acc)}
+.c:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.n b{font-weight:700}
+.p{flex:none;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+@media (pointer:coarse){.c{min-height:44px}}
+</style>
+<main class="band"><div class="wrap" id="M">
+<aside id="pv">
+<div class="frame"><span id="pf">Oloro, Ageless Ascetic</span><img id="pi" alt=""><p class="miss" id="pmiss" hidden>Immagine non caricata. Le immagini arrivano da Scryfall: apri questo file nel browser (Chrome, Safari o Firefox) con la connessione attiva.</p></div>
+<p class="cap"><b id="pn">Oloro, Ageless Ascetic</b><span id="pm">Comandante</span><span id="pp"></span></p>
+</aside>
+<div id="L" class="cat"></div>
+</div></main>
+
+<style>
+dialog{border:0;padding:0;background:none;color:var(--ink);max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto}
+dialog::backdrop{background:rgb(4 9 18/.82)}
+.dbox{background:var(--bg);border-radius:16px;padding:12px 16px 16px;display:grid;justify-items:center;gap:8px;width:min(440px,calc(100vw - 24px))}
+.dtop{justify-self:stretch;display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:14px}
+#dx{width:44px;height:44px;border:0;border-radius:50%;background:var(--slot);color:inherit;font-size:26px;line-height:1;cursor:pointer}
+.big{width:min(100%,calc(56vh*.7176),380px);width:min(100%,calc(56dvh*.7176),380px)}
+h3{margin:4px 0 0;font-size:20px;line-height:1.2;text-align:center}
+#dm{margin:0;color:var(--mute);text-align:center;font-size:15px}
+.links{display:flex;flex-wrap:wrap;gap:0 20px;justify-content:center;margin:0}
+.links a{min-height:44px;display:inline-flex;align-items:center;font-weight:600}
+.dnav{justify-self:stretch;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dnav button{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--slot);color:inherit;font:inherit;font-weight:600;cursor:pointer}
+#dx:focus-visible,.dnav button:focus-visible,.links a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+<dialog id="dl" aria-labelledby="dn">
+<div class="dbox">
+<div class="dtop"><span id="dpos"></span><button type="button" id="dx" aria-label="Chiudi">×</button></div>
+<div class="frame big"><span id="df"></span><img id="di" alt=""><p class="miss" id="dmiss" hidden>Immagine non caricata. Le immagini arrivano da Scryfall: apri questo file nel browser (Chrome, Safari o Firefox) con la connessione attiva.</p></div>
+<h3 id="dn"></h3>
+<p id="dm"></p>
+<p class="links"><a id="dsf" href="https://scryfall.com" target="_blank" rel="noopener">Apri su Scryfall</a><a id="dcm" href="https://www.cardmarket.com/it/Magic" target="_blank" rel="noopener">Apri su Cardmarket</a></p>
+<div class="dnav"><button type="button" id="dpr">‹ Precedente</button><button type="button" id="dnx">Successiva ›</button></div>
+</div>
+</dialog>
+
+<style>
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+footer p{margin:0;max-width:75ch}
+</style>
+<footer class="band"><div class="wrap"><p>Immagini e prezzi da Scryfall; i prezzi in euro sono quelli di Cardmarket. Magic: The Gathering e le immagini delle carte sono © Wizards of the Coast. Pagina personale, non ufficiale.</p></div></footer>
+
+<script>
+{
+const D=[
+["Comandante",["Oloro, Ageless Ascetic"]],
+["Combo e vittoria",["Illusions of Grandeur","Beacon of Immortality","Tainted Remedy","False Cure","Donate","Sanguine Bond","Vito, Thorn of the Dusk Rose","Exquisite Blood","Aetherflux Reservoir","Felidar Sovereign","Test of Endurance"]],
+["Moltiplicatori e payoff",["Rhox Faithmender","Boon Reflection","Alhammarret's Archive","Archangel of Thune","Cliffhaven Vampire","Marauding Blight-Priest","Ajani's Pridemate","Serra Ascendant","Resplendent Angel"]],
+["Fonti di vita",["Soul Warden","Soul's Attendant","Authority of the Consuls","Inspiring Overseer","Vampire Nighthawk"]],
+["Blink",["Flicker of Fate","Felidar Guardian","Flickerwisp"]],
+["Pescate",["Well of Lost Dreams","Dawn of Hope","Phyrexian Arena","Night's Whisper","Read the Bones","Fact or Fiction","Twilight Prophet"]],
+["Rampa",["Sol Ring","Arcane Signet","Talisman of Hierarchy","Talisman of Progress","Talisman of Dominance","Azorius Signet","Orzhov Signet","Dimir Signet","Fellwar Stone","Mind Stone"]],
+["Rimozioni e counter",["Swords to Plowshares","Path to Exile","Vindicate","Anguished Unmaking","Mortify","Despark","Infernal Grasp","Generous Gift","Counterspell","Absorb"]],
+["Board wipe",["Wrath of God","Damnation","Toxic Deluge","Austere Command"]],
+["Difesa e finisher",["Swiftfoot Boots","Ghostly Prison","Propaganda","Exsanguinate"]],
+["Terre",["Command Tower","Arcane Sanctum","Raffine's Tower","Exotic Orchard","Path of Ancestry","Scoured Barrens","Tranquil Cove","Dismal Backwater","Caves of Koilos","Adarkar Wastes","Underground River","Isolated Chapel","Glacial Fortress","Drowned Catacomb","Kabira Crossroads","Shambling Vent","Vault of the Archangel","7 Plains","6 Island","6 Swamp"]]
+];
+const $=id=>document.getElementById(id);
+const L=$('L'),dl=$('dl');
+const rows=[];
+D.forEach(([cat,list])=>list.forEach(s=>{const m=/^(\d+) (.+)$/.exec(s);rows.push({i:rows.length,cat,qty:m?+m[1]:1,name:m?m[2]:s})}));
+const key=n=>n.toLowerCase().replace(/[^a-z0-9]/g,'');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const eur=new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const info={};
+let mode='cat',order=[],cur=0,priced=false,shown=0,ht=0;
+
+const named=(n,how)=>'https://api.scryfall.com/cards/named?'+how+'='+encodeURIComponent(n)+'&format=image&version=normal';
+const cost=r=>{const k=info[key(r.name)];return k&&k.eur!=null?k.eur*r.qty:null};
+const sfUrl=n=>(info[key(n)]&&info[key(n)].sf)||'https://scryfall.com/search?q='+encodeURIComponent('!"'+n+'"');
+const cmUrl=n=>'https://www.cardmarket.com/it/Magic/Cards/'+n.replace(/[',]/g,'').trim().replace(/\s+/g,'-');
+const priceText=r=>{if(!priced)return '';const k=info[key(r.name)];if(!k||k.eur==null)return 'prezzo non disponibile';return (r.qty>1?r.qty+' × ':'')+eur.format(k.eur)+(k.set?' · '+k.set:'')};
+
+function wire(img,miss){
+  img.addEventListener('load',()=>img.classList.add('ok'));
+  img.addEventListener('error',()=>{if(img.q&&img.q.length)img.src=img.q.shift();else miss.hidden=false});
+}
+function load(img,miss,ph,r){
+  ph.textContent=r.name;
+  if(img.dataset.n===r.name)return;
+  img.dataset.n=r.name;img.alt=r.name;img.classList.remove('ok');miss.hidden=true;
+  const k=info[key(r.name)];
+  img.q=[k&&k.img,named(r.name,'exact'),named(r.name,'fuzzy')].filter(Boolean);
+  img.src=img.q.shift();
+}
+wire($('pi'),$('pmiss'));wire($('di'),$('dmiss'));
+
+function show(i){
+  const r=rows[i];if(!r)return;
+  shown=i;
+  load($('pi'),$('pmiss'),$('pf'),r);
+  $('pn').textContent=(r.qty>1?r.qty+' × ':'')+r.name;
+  $('pm').textContent=r.cat;
+  $('pp').textContent=priceText(r);
+  const old=L.querySelector('.on');if(old)old.classList.remove('on');
+  const b=L.querySelector('[data-i="'+i+'"]');if(b)b.classList.add('on');
+}
+
+function render(){
+  const groups=mode==='price'
+    ?[['Tutte, dalla più cara',rows.slice().sort((a,b)=>(cost(b)??-1)-(cost(a)??-1))]]
+    :D.map(([cat])=>[cat,rows.filter(r=>r.cat===cat)]);
+  order=groups.flatMap(g=>g[1].map(r=>r.i));
+  L.className=mode;
+  L.innerHTML=groups.map(([t,rs])=>{
+    const n=rs.reduce((s,r)=>s+r.qty,0);
+    const sub=rs.reduce((s,r)=>s+(cost(r)||0),0);
+    return '<section><h2>'+esc(t)+' <small>'+n+(n===1?' carta':' carte')+(priced?' · '+eur.format(sub):'')+'</small></h2><ul>'+
+      rs.map(r=>{const c=cost(r);return '<li><button type="button" class="c" data-i="'+r.i+'"><span class="n">'+(r.qty>1?'<b>'+r.qty+'</b> ':'')+esc(r.name)+'</span><span class="p">'+(c!=null?eur.format(c):'')+'</span></button></li>'}).join('')+
+      '</ul></section>';
+  }).join('');
+  const b=L.querySelector('[data-i="'+shown+'"]');if(b)b.classList.add('on');
+}
+
+function fill(){
+  const r=rows[order[cur]];
+  load($('di'),$('dmiss'),$('df'),r);
+  $('dn').textContent=(r.qty>1?r.qty+' × ':'')+r.name;
+  const p=priceText(r);
+  $('dm').textContent=r.cat+(p?' · '+p:'');
+  $('dsf').href=sfUrl(r.name);
+  $('dcm').href=cmUrl(r.name);
+  $('dpos').textContent=(cur+1)+' di '+order.length;
+}
+function open(i){
+  cur=Math.max(0,order.indexOf(i));fill();
+  if(!dl.open){if(dl.showModal)dl.showModal();else dl.setAttribute('open','')}
+}
+function step(d){cur=(cur+d+order.length)%order.length;fill()}
+
+L.addEventListener('click',e=>{const b=e.target.closest('.c');if(b)open(+b.dataset.i)});
+L.addEventListener('pointerover',e=>{
+  if(e.pointerType!=='mouse')return;
+  const b=e.target.closest('.c');if(!b)return;
+  clearTimeout(ht);ht=setTimeout(()=>show(+b.dataset.i),90);
+});
+L.addEventListener('focusin',e=>{const b=e.target.closest('.c');if(b)show(+b.dataset.i)});
+$('dx').addEventListener('click',()=>dl.close());
+$('dpr').addEventListener('click',()=>step(-1));
+$('dnx').addEventListener('click',()=>step(1));
+dl.addEventListener('click',e=>{if(e.target===dl)dl.close()});
+dl.addEventListener('keydown',e=>{
+  if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}
+  else if(e.key==='ArrowRight'){e.preventDefault();step(1)}
+});
+dl.addEventListener('close',()=>{const b=L.querySelector('[data-i="'+order[cur]+'"]');if(b)b.focus()});
+
+function setMode(m){
+  mode=m;
+  $('bc').setAttribute('aria-pressed',String(m==='cat'));
+  $('bp').setAttribute('aria-pressed',String(m==='price'));
+  render();
+}
+$('bc').addEventListener('click',()=>setMode('cat'));
+$('bp').addEventListener('click',()=>setMode('price'));
+
+$('cp').addEventListener('click',async()=>{
+  const t=rows.map(r=>r.qty+' '+r.name).join('\n');
+  let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
+  if(!ok){
+    const ta=document.createElement('textarea');
+    ta.value=t;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.append(ta);ta.select();
+    try{ok=document.execCommand('copy')}catch(e){}
+    ta.remove();
+  }
+  $('cp').textContent=ok?'Lista copiata':'Copia non riuscita';
+  setTimeout(()=>{$('cp').textContent='Copia lista'},1800);
+});
+
+const good=c=>!c.oversized&&!c.digital&&c.border_color!=='gold'&&c.set_type!=='memorabilia';
+const eurOf=c=>parseFloat(c.prices&&c.prices.eur);
+function take(c){
+  const ok=good(c),v=eurOf(c);
+  const iu=c.image_uris||(c.card_faces&&c.card_faces[0]&&c.card_faces[0].image_uris)||{};
+  info[key(c.name)]={img:ok?iu.normal:undefined,eur:ok&&isFinite(v)?v:null,sf:c.scryfall_uri,set:ok?c.set_name:'',retry:!ok||!isFinite(v)};
+}
+async function ask(q,extra){
+  const r=await fetch('https://api.scryfall.com/cards/search?'+extra+'&q='+encodeURIComponent(q),{headers:{Accept:'application/json'}});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const j=await r.json();
+  return j.data||[];
+}
+function prefetch(){
+  const urls=[...new Set(rows.map(r=>info[key(r.name)]&&info[key(r.name)].img).filter(Boolean))];
+  let k=0;
+  const next=()=>{if(k<urls.length){const im=new Image();im.onload=im.onerror=next;im.src=urls[k++]}};
+  for(let j=0;j<4;j++)next();
+}
+async function prices(){
+  const names=[...new Set(rows.map(r=>r.name))];
+  for(let s=0;s<names.length;s+=27){
+    const part=names.slice(s,s+27);
+    try{(await ask('('+part.map(n=>'!"'+n+'"').join(' or ')+') -border:gold prefer:eur-low','unique=cards')).forEach(take)}catch(e){}
+    await wait(150);
+  }
+  if(Object.keys(info).length){
+    const todo=names.filter(n=>{const k=info[key(n)];return !k||k.retry}).slice(0,12);
+    for(const n of todo){
+      try{const c=(await ask('!"'+n+'"','unique=prints&order=eur&dir=asc')).find(c=>good(c)&&isFinite(eurOf(c)));if(c)take(c)}catch(e){}
+      await wait(150);
+    }
+  }
+  priced=rows.some(r=>cost(r)!=null);
+  if(!priced){$('tot').textContent='Prezzi non disponibili: Scryfall non raggiungibile da qui.';return}
+  const tot=rows.reduce((s,r)=>s+(cost(r)||0),0);
+  const miss=rows.filter(r=>cost(r)==null).length;
+  const d=new Date();
+  const sm=document.createElement('small');
+  sm.textContent='Stampa meno cara di ogni carta, dati Scryfall del '+d.toLocaleDateString('it-IT',{day:'numeric',month:'long'})+' alle '+d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+(miss?' · '+miss+(miss===1?' carta senza prezzo':' carte senza prezzo'):'');
+  $('tot').textContent='≈ '+eur.format(tot)+' su Cardmarket';
+  $('tot').append(sm);
+  $('bp').disabled=false;
+  render();show(shown);
+  if(window.matchMedia&&matchMedia('(hover:hover)').matches)prefetch();
+}
+
+render();
+show(0);
+prices().catch(()=>{$('tot').textContent='Prezzi non disponibili: Scryfall non raggiungibile da qui.'});
+}
+</script>
+</body>
+</html>

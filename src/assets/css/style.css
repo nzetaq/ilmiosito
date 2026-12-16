@@ -868,6 +868,7 @@ a[href],
 :root[data-stile='saggio'][data-sez='articoli'] .au-nav-btn[data-sez='articoli'],
 :root[data-stile='saggio'][data-sez='scritti'] .au-nav-btn[data-sez='scritti'],
 :root[data-stile='saggio'][data-sez='tesi'] .au-nav-btn[data-sez='tesi'],
+:root[data-stile='saggio'][data-sez='mtg'] .au-nav-btn[data-sez='mtg'],
 :root[data-stile='saggio'][data-sez='contatti'] .au-nav-btn[data-sez='contatti'] {
   color: var(--tinta-testo);
   background: none;
@@ -1223,6 +1224,7 @@ a[href],
 :root[data-stile='atlante'][data-sez='articoli'] .au-nav-btn[data-sez='articoli'],
 :root[data-stile='atlante'][data-sez='scritti'] .au-nav-btn[data-sez='scritti'],
 :root[data-stile='atlante'][data-sez='tesi'] .au-nav-btn[data-sez='tesi'],
+:root[data-stile='atlante'][data-sez='mtg'] .au-nav-btn[data-sez='mtg'],
 :root[data-stile='atlante'][data-sez='contatti'] .au-nav-btn[data-sez='contatti'] {
   color: var(--tinta-testo);
   background: none;
@@ -1557,6 +1559,7 @@ a[href],
 :root[data-stile='terminale'][data-sez='articoli'] .au-nav-btn[data-sez='articoli'],
 :root[data-stile='terminale'][data-sez='scritti'] .au-nav-btn[data-sez='scritti'],
 :root[data-stile='terminale'][data-sez='tesi'] .au-nav-btn[data-sez='tesi'],
+:root[data-stile='terminale'][data-sez='mtg'] .au-nav-btn[data-sez='mtg'],
 :root[data-stile='terminale'][data-sez='contatti'] .au-nav-btn[data-sez='contatti'] {
     color: var(--tinta-testo);
     background: none;
@@ -2266,6 +2269,7 @@ body {
 :root[data-sez='articoli'] .au-nav-btn[data-sez='articoli'],
 :root[data-sez='scritti'] .au-nav-btn[data-sez='scritti'],
 :root[data-sez='tesi'] .au-nav-btn[data-sez='tesi'],
+:root[data-sez='mtg'] .au-nav-btn[data-sez='mtg'],
 :root[data-sez='contatti'] .au-nav-btn[data-sez='contatti'] {
   color: var(--nav-attivo-testo);
   background: var(--nav-attivo-sfondo);
@@ -2287,6 +2291,7 @@ body {
 :root[data-sez='articoli'] #sec-articoli,
 :root[data-sez='scritti'] #sec-scritti,
 :root[data-sez='tesi'] #sec-tesi,
+:root[data-sez='mtg'] #sec-mtg,
 :root[data-sez='contatti'] #sec-contatti {
   display: block;
   opacity: 1;

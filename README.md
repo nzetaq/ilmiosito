@@ -30,11 +30,13 @@ src/
 │   ├── css/style.css         foglio di stile unico
 │   ├── js/                   moduli ES: router, tema, lingua, filtri, citazioni, oracolo
 │   ├── font/                 Archivo e Space Grotesk, ospitati qui
+│   │                         (Cinzel e Source Sans 3 per i mazzi)
 │   └── img/                  illustrazioni e favicon
 └── content/                  i contenuti, un file Markdown per voce
     ├── articoli/
     ├── scritti/
     ├── tesi/
+    ├── mtg/                  i mazzi di Magic, una pagina HTML per mazzo
     ├── giornale/             fuori dal sito: i testi restano, senza pagine
     └── appunti/              fuori dal sito: i testi restano, senza pagine
 
@@ -205,6 +207,61 @@ il corpo (`riservato: true` in `eleventy.config.js`).
 Per questo il titolo è raggiungibile con `Tab` e la finestra si apre anche
 al fuoco da tastiera: chi non ha un puntatore da posare deve poter leggere
 lo stesso, e non toglie nulla al deterrente.
+
+### Un mazzo di Magic — `src/content/mtg/`
+
+Ogni mazzo è una pagina HTML completa, fatta a parte — l'elenco delle
+carte, le immagini e i prezzi presi da Scryfall — e si pubblica così com'è
+all'indirizzo `/mtg/<nome-del-file>/`. Nella sezione **MTG** compare
+l'elenco dei mazzi, e il nome di ciascuno porta alla sua pagina.
+
+Per aggiungerne uno basta un file `.html` in questa cartella: in testa un
+front matter che dice come presentarlo nell'elenco, sotto il documento
+intero, da `<!DOCTYPE html>` in giù.
+
+```yaml
+---
+templateEngineOverride: html     # obbligatorio: vedi sotto
+nome: "Oloro, Ageless Ascetic"    # il titolo nell'elenco, cioè il comandante
+formato: "Commander"
+colori: "Bianco, blu e nero"
+coloriEn: "White, blue and black"                  # facoltativa
+sommario: "100 carte · bracket 3, nessun Game Changer"
+sommarioEn: "100 cards · bracket 3, no Game Changers"   # facoltativa
+ordine: 1                         # posizione nell'elenco, dal più piccolo
+---
+<!DOCTYPE html>
+…
+```
+
+`templateEngineOverride: html` spegne Nunjucks, e senza la pagina si
+rompe: il CSS di questi documenti contiene sequenze come `{#M{`, che
+Nunjucks prende per l'inizio di un commento. Deve stare nel front matter
+di ogni file, perché è lì che Eleventy lo legge.
+
+Al documento il sito aggiunge da sé, in testa, ciò che dà a ogni pagina —
+lo fa `layouts/mazzo.njk`:
+
+- la **Content Security Policy**, con le impronte degli script e degli
+  stili del documento calcolate a ogni compilazione. Si può cambiare una
+  carta nell'elenco, che sta proprio nello script, senza toccare altro;
+- l'**icona** del sito;
+- il **conteggio** di GoatCounter, che la registra come `/mtg/<mazzo>/`.
+
+Va fatto a mano, nel documento, ciò che riguarda il suo disegno:
+
+- **i caratteri** stanno in `assets/font/` e non su Google, come quelli
+  del sito: al posto del `<link>` a Google Fonts, le regole `@font-face`
+  che puntano a `../../assets/font/`. Cinzel e Source Sans 3, che usa il
+  mazzo di Oloro, ci sono già. Un carattere che non sta lì la policy non
+  lo lascia arrivare, e la pagina ricade su quello di riserva;
+- **la riga di ritorno** in cima — «← Tutti i mazzi» verso `../../#mtg`
+  e il nome del sito verso `../../` — copiata dal mazzo di Oloro.
+
+La policy ammette **Scryfall e nient'altro**: `api.scryfall.com` per i
+prezzi e le immagini, `cards.scryfall.io` dove le immagini rimbalzano. Un
+mazzo che chiedesse altro altrove — un altro servizio di prezzi, un'altra
+fonte di immagini — va aggiunto alla policy in `layouts/mazzo.njk`.
 
 ### Una pagina di giornale — `src/content/giornale/`
 
@@ -850,6 +907,13 @@ Nel codice sono state prese queste misure:
   ricalcolata a ogni compilazione dal filtro `impronta`, mai con
   `'unsafe-inline'`. L'unica destinazione esterna consentita è il
   conteggio delle visite.
+- **Le pagine dei mazzi** (`/mtg/…/`) sono l'unica eccezione, ed è
+  dichiarata: per mostrare le carte e i loro prezzi devono parlare con
+  Scryfall, e la loro policy ammette `api.scryfall.com` e
+  `cards.scryfall.io` oltre al conteggio. Nient'altro — i caratteri
+  restano qui — e nessun `'unsafe-inline'`: script e stili del documento
+  sono ammessi per impronta, calcolata a ogni compilazione dai filtri
+  `impronteInline` e `inTesta`. Vedi *Un mazzo di Magic*.
 - **Azioni ancorate all'identificativo del commit** invece che a
   un'etichetta come `@v4`, che chi controlla quel repository può
   spostare su codice diverso. `dependabot.yml` propone gli

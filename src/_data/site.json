@@ -55,6 +55,10 @@
       "en": { "etichetta": "Theses" }
     },
     {
+      "id": "mtg",
+      "etichetta": "MTG"
+    },
+    {
       "id": "contatti",
       "etichetta": "Contatti",
       "en": { "etichetta": "Contact" }

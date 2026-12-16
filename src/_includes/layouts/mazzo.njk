@@ -1,0 +1,36 @@
+{#- La pagina di un mazzo. Il documento è il suo, completo, e si
+    pubblica così com'è — vedi content/mtg/mtg.11tydata.js. Qui gli si
+    aggiunge in testa soltanto ciò che il sito dà a ogni pagina.
+
+    La policy di sicurezza è quella di base.njk allargata a Scryfall, e
+    a nient'altro: da lì arrivano le immagini delle carte e i prezzi, e
+    senza Scryfall la pagina non avrebbe niente da mostrare. È l'unico
+    terzo che queste pagine contattano; i caratteri stanno in
+    assets/font/, come quelli del sito.
+
+    `api.scryfall.com` risponde alle domande e rimanda le immagini a
+    `cards.scryfall.io`, che le serve. Vanno ammessi tutti e due:
+    il browser controlla anche la destinazione del rimbalzo, e senza il
+    secondo la carta non comparirebbe.
+
+    Script e stili sono scritti dentro il documento, e la policy li
+    ammette per impronta, mai con 'unsafe-inline'. Le impronte si
+    calcolano qui, a ogni compilazione, sul documento così com'è.
+    L'elenco delle carte sta proprio nello script: cambiando una carta
+    cambia l'impronta, e la policy la segue da sé. Scritta a mano, la
+    prima modifica al mazzo avrebbe spento la pagina senza dire nulla.
+
+    Il conteggio è lo stesso `count.js` del sito, lasciato contare da
+    sé: qui non ci sono sezioni da dichiarare una per una, e la visita
+    compare nel cruscotto con l'indirizzo della pagina, /mtg/<mazzo>/.
+
+    L'icona è quella del sito: la pagina è del sito, e senza il
+    browser la chiederebbe a /favicon.ico, che non esiste. -#}
+{%- set aggiunta -%}
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; img-src 'self' https://api.scryfall.com https://cards.scryfall.io; font-src 'self'; style-src 'self' {{ content | impronteInline('style') | safe }}; script-src 'self' {{ content | impronteInline('script') | safe }}; connect-src https://api.scryfall.com{% if site.analisi.goatcounter %} https://{{ site.analisi.goatcounter }}.goatcounter.com{% endif %}">
+<link rel="icon" href="../../assets/img/favicon.svg" type="image/svg+xml">
+{%- if site.analisi.goatcounter %}
+<script async data-goatcounter="https://{{ site.analisi.goatcounter }}.goatcounter.com/count" src="../../assets/js/count.js"></script>
+{%- endif %}
+{%- endset -%}
+{{ content | inTesta(aggiunta) | safe }}

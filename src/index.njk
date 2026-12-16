@@ -14,6 +14,7 @@ reti: "https://formsubmit.co"
 {%- set articoli = collections.articoli | ordina('ordine', true) -%}
 {%- set scritti = collections.scritti | ordina('ordine') -%}
 {%- set tesi = collections.tesi | ordina('ordine') -%}
+{%- set mazzi = collections.mazzi | ordina('ordine') -%}
 
 <a class="au-salta" href="#contenuto" data-en="Skip to content">Salta al contenuto</a>
 
@@ -545,6 +546,36 @@ reti: "https://formsubmit.co"
     {%- endif %}
       </article>
       {%- endfor %}
+      {%- endfor %}
+    </section>
+
+    <!-- ═══ MTG ═══ -->
+    {#- I mazzi di Magic che gioco. Ciascuno ha una pagina sua, fatta a
+       parte e pubblicata così com'è: qui c'è soltanto l'elenco, nella
+       stessa forma delle tesi. Il nome del mazzo è quello del
+       comandante, cioè di una carta, e resta in inglese come la carta:
+       lo dichiara `lang`, perché una voce di sintesi lo pronunci come
+       va pronunciato. Si traducono i colori e la riga che lo presenta. -#}
+    <section class="au-section" id="sec-mtg" aria-label="Magic: The Gathering">
+      <h2 class="au-year" data-en="The decks I play">I mazzi che gioco</h2>
+      {%- for mazzo in mazzi %}
+      <article class="au-poem">
+        <div class="au-poem-meta">
+          <span class="au-poem-type">{{ mazzo.data.formato }}</span>
+          {%- if mazzo.data.colori %}
+          <span class="au-poem-date"
+                {%- if mazzo.data.coloriEn %} data-en="{{ mazzo.data.coloriEn }}"{% else %} lang="it"{% endif %}>{{ mazzo.data.colori }}</span>
+          {%- endif %}
+        </div>
+        <h3 class="au-poem-title" lang="en">
+          <a class="au-giornale-entry-link" href="{{ mazzo.url }}">{{ mazzo.data.nome }}</a>
+        </h3>
+        {%- if mazzo.data.sommario %}
+        <div class="au-poem-excerpt">
+          <p {% if mazzo.data.sommarioEn %}data-en="{{ mazzo.data.sommarioEn }}"{% else %}lang="it"{% endif %}>{{ mazzo.data.sommario }}</p>
+        </div>
+        {%- endif %}
+      </article>
       {%- endfor %}
     </section>
 

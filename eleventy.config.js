@@ -120,9 +120,40 @@ export default function (eleventyConfig) {
   // browser esegue esattamente quei due, e nient'altro che venisse
   // iniettato nella pagina. L'impronta si ricalcola a ogni
   // compilazione, quindi resta valida anche cambiando quel codice.
-  eleventyConfig.addFilter('impronta', (testo) => {
+  const impronta = (testo) => {
     const somma = createHash('sha256').update(String(testo), 'utf8').digest('base64');
     return `'sha256-${somma}'`;
+  };
+  eleventyConfig.addFilter('impronta', impronta);
+
+  // ── Le stesse impronte, per una pagina scritta altrove ──
+  // Le pagine dei mazzi arrivano come documenti completi, con i loro
+  // blocchi inline: qui si trovano tutti e se ne dà l'impronta, pronta
+  // per la policy. Uno script con `src` non è inline e resta fuori.
+  // L'impronta si calcola sul testo come lo legge il browser, che
+  // riduce ogni a capo a `\n` prima di calcolare la propria: un file
+  // salvato con gli a capo di Windows non deve spegnere la pagina.
+  const INLINE = {
+    script: /<script\b(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script\s*>/gi,
+    style: /<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi
+  };
+  eleventyConfig.addFilter('impronteInline', (html, tag) => {
+    return [...String(html).matchAll(INLINE[tag])]
+      .map((blocco) => impronta(blocco[1].replace(/\r\n?/g, '\n')))
+      .join(' ');
+  });
+
+  // Mette `aggiunta` in testa al documento: subito dopo la dichiarazione
+  // dei caratteri, se c'è, altrimenti in cima a <head>. Prima di ogni
+  // altra cosa, perché una policy vale solo per ciò che la segue. Se il
+  // documento non ha un <head> la compilazione si ferma: pubblicarlo
+  // senza policy sarebbe peggio che non pubblicarlo.
+  eleventyConfig.addFilter('inTesta', (html, aggiunta) => {
+    const testo = String(html);
+    const punto = /<meta\s+charset[^>]*>/i.exec(testo) || /<head\b[^>]*>/i.exec(testo);
+    if (!punto) throw new Error('inTesta: il documento non ha un <head> in cui scrivere.');
+    const dopo = punto.index + punto[0].length;
+    return `${testo.slice(0, dopo)}\n${String(aggiunta).trim()}${testo.slice(dopo)}`;
   });
 
   // ── Impronta di un file, da mettere nel suo indirizzo ──

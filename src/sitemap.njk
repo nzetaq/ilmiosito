@@ -35,4 +35,9 @@ eleventyExcludeFromCollections: true
   </url>
 {%- endif %}
 {%- endfor %}
+{%- for voce in collections.mazzi %}
+  <url>
+    <loc>{{ site.url }}{{ voce.url }}</loc>
+  </url>
+{%- endfor %}
 </urlset>
