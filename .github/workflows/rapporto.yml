@@ -11,7 +11,11 @@ on:
   workflow_dispatch:
     inputs:
       giorno:
-        description: 'Giorno da rilevare (AAAA-MM-GG). Vuoto = ieri.'
+        description: 'Giorno da rilevare (AAAA-MM-GG). Vuoto = ieri e i giorni mancanti.'
+        required: false
+        type: string
+      dal:
+        description: 'Rifare ogni giorno da questa data (AAAA-MM-GG) a ieri, anche quelli già presenti'
         required: false
         type: string
       grezzo:
@@ -43,21 +47,31 @@ jobs:
         env:
           GOATCOUNTER_CODICE: ${{ vars.GOATCOUNTER_CODICE }}
           GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+          # I campi del modulo arrivano come variabili, non incollati nel
+          # comando: quel che vi si scrive non può diventare codice.
+          GIORNO: ${{ inputs.giorno }}
+          DAL: ${{ inputs.dal }}
+          GREZZO: ${{ inputs.grezzo }}
         run: |
           if [ -z "$GOATCOUNTER_CODICE" ] || [ -z "$GOATCOUNTER_TOKEN" ]; then
             echo "::warning::GOATCOUNTER_CODICE o GOATCOUNTER_TOKEN non configurati: nulla da fare."
             exit 0
           fi
-          ARGOMENTI=""
-          if [ -n "${{ inputs.giorno }}" ]; then
-            ARGOMENTI="$ARGOMENTI --giorno=${{ inputs.giorno }}"
+          ARGOMENTI=()
+          if [ -n "$GIORNO" ]; then
+            ARGOMENTI+=("--giorno=$GIORNO")
+          elif [ -n "$DAL" ]; then
+            ARGOMENTI+=("--dal=$DAL")
           fi
-          if [ "${{ inputs.grezzo }}" = "true" ]; then
-            ARGOMENTI="$ARGOMENTI --grezzo"
+          if [ "$GREZZO" = "true" ]; then
+            ARGOMENTI+=("--grezzo")
           fi
-          node strumenti/rapporto-analisi.mjs $ARGOMENTI
+          node strumenti/rapporto-analisi.mjs "${ARGOMENTI[@]}"
 
+      # Anche se qualche giorno non è riuscito: quelli riusciti si
+      # depositano, e i mancanti li recupera l'esecuzione successiva.
       - name: Deposita il rapporto
+        if: ${{ !cancelled() }}
         run: |
           if [ -z "$(git status --porcelain analisi)" ]; then
             echo "Nessuna variazione da depositare."
@@ -66,8 +80,16 @@ jobs:
           git config user.name  'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add analisi
-          # Il giorno si ricava dall'ultimo file prodotto, così il messaggio
-          # resta corretto anche recuperando una giornata arretrata a mano.
-          GIORNO=$(ls analisi/dati/*.json | sort | tail -1 | xargs basename | sed 's/\.json$//')
-          git commit -m "Rapporto traffico ${GIORNO}"
+          # Il messaggio nomina i giorni effettivamente cambiati: uno solo,
+          # oppure il primo e l'ultimo di un recupero.
+          GIORNI=$(git diff --cached --name-only -- analisi/dati | sed -E 's|.*/||; s|\.json$||' | sort)
+          PRIMO=$(echo "$GIORNI" | head -1)
+          ULTIMO=$(echo "$GIORNI" | tail -1)
+          if [ -z "$GIORNI" ]; then
+            git commit -m "Riepilogo traffico aggiornato"
+          elif [ "$PRIMO" = "$ULTIMO" ]; then
+            git commit -m "Rapporto traffico ${ULTIMO}"
+          else
+            git commit -m "Rapporti traffico dal ${PRIMO} al ${ULTIMO}"
+          fi
           git push

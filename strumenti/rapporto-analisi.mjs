@@ -2,13 +2,14 @@
 /**
  * Rapporto giornaliero sul traffico del sito.
  *
- * Interroga l'API di GoatCounter per un singolo giorno e ne ricava un
+ * Interroga l'API di GoatCounter giorno per giorno e ne ricava un
  * rapporto leggibile in `analisi/`, più i numeri grezzi in `analisi/dati/`
  * da cui viene rigenerato il riepilogo.
  *
  * Uso:
- *   node strumenti/rapporto-analisi.mjs                 # ieri
+ *   node strumenti/rapporto-analisi.mjs                 # ieri, più i giorni mancanti
  *   node strumenti/rapporto-analisi.mjs --giorno=2026-08-06
+ *   node strumenti/rapporto-analisi.mjs --dal=2026-08-07   # ogni giorno da lì a ieri
  *   node strumenti/rapporto-analisi.mjs --prova         # stampa e basta
  *   node strumenti/rapporto-analisi.mjs --grezzo        # mostra il JSON ricevuto
  *
@@ -23,6 +24,11 @@ import path from 'node:path';
 const CARTELLA = 'analisi';
 const CARTELLA_DATI = path.join(CARTELLA, 'dati');
 const GIORNI_RIEPILOGO = 60;
+
+// Senza indicazioni si rifà ieri e si recuperano i giorni mancanti di
+// questo ultimo tratto: un'esecuzione saltata o fallita si ripara da
+// sola alla successiva, invece di lasciare un buco nell'archivio.
+const GIORNI_RECUPERO = 30;
 
 const argomenti = process.argv.slice(2);
 const opzione = (nome) => {
@@ -46,53 +52,131 @@ if (!CODICE || !TOKEN) {
   process.exit(1);
 }
 
-/* ── Il giorno di cui si riferisce ── */
+/* ── I giorni di cui si riferisce ── */
 
-function ieri() {
-  const d = new Date();
-  d.setUTCDate(d.getUTCDate() - 1);
-  return d.toISOString().slice(0, 10);
+const UN_GIORNO = 24 * 60 * 60 * 1000;
+const comeGiorno = (istante) => new Date(istante).toISOString().slice(0, 10);
+const ieri = () => comeGiorno(Date.now() - UN_GIORNO);
+
+function valida(giorno, nome) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(giorno) || Number.isNaN(Date.parse(`${giorno}T00:00:00Z`))) {
+    console.error(`Data non valida in --${nome}: ${giorno}. Attesa la forma AAAA-MM-GG.`);
+    process.exit(1);
+  }
+  return giorno;
 }
 
-const GIORNO = opzione('giorno') || ieri();
-if (!/^\d{4}-\d{2}-\d{2}$/.test(GIORNO)) {
-  console.error(`Data non valida: ${GIORNO}. Attesa la forma AAAA-MM-GG.`);
-  process.exit(1);
+/** Tutti i giorni da `dal` ad `al`, estremi compresi. */
+function giorniTra(dal, al) {
+  const giorni = [];
+  for (let t = Date.parse(`${dal}T00:00:00Z`); t <= Date.parse(`${al}T00:00:00Z`); t += UN_GIORNO) {
+    giorni.push(comeGiorno(t));
+  }
+  return giorni;
 }
 
-const INIZIO = `${GIORNO}T00:00:00Z`;
-const FINE = `${GIORNO}T23:59:59Z`;
+async function giorniInArchivio() {
+  try {
+    const file = await readdir(CARTELLA_DATI);
+    return new Set(file.filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)));
+  } catch {
+    return new Set();
+  }
+}
+
+async function giorniDaRilevare() {
+  const giorno = opzione('giorno');
+  if (giorno) return [valida(giorno, 'giorno')];
+
+  const dal = opzione('dal');
+  if (dal) {
+    valida(dal, 'dal');
+    if (dal > ieri()) {
+      console.error(`--dal=${dal} è nel futuro o è oggi: si arriva al massimo a ieri.`);
+      process.exit(1);
+    }
+    return giorniTra(dal, ieri());
+  }
+
+  // Ieri sempre, anche se c'è già: un rapporto chiesto a mano a metà
+  // giornata va completato. Degli altri, solo quelli che mancano.
+  const presenti = await giorniInArchivio();
+  const inizio = comeGiorno(Date.now() - GIORNI_RECUPERO * UN_GIORNO);
+  return giorniTra(inizio, ieri()).filter((g) => g === ieri() || !presenti.has(g));
+}
 
 /* ── Interrogazione dell'API ── */
 
 // L'indirizzo si può sostituire per le prove, senza toccare il codice.
 const BASE = process.env.GOATCOUNTER_BASE || `https://${CODICE}.goatcounter.com/api/v0`;
 
-async function chiedi(percorso, parametri = {}) {
+// GoatCounter accetta quattro richieste al secondo: oltre risponde 429.
+// Le richieste partono quindi una alla volta, distanziate.
+const PAUSA = Number(process.env.GOATCOUNTER_PAUSA ?? 300);
+
+// Secondi di attesa prima del secondo, terzo e quarto tentativo.
+// Il caso tipico è il 404: la prima richiesta che arriva a più di
+// ventiquattr'ore dall'ultima viene respinta così, mentre GoatCounter
+// aggiorna la data d'uso della chiave; ripetuta, va a buon fine.
+// Fino a dicembre 2026 lo script si arrendeva al primo errore, e due
+// giorni su tre restavano senza rapporto.
+// Pausa e attese si possono accorciare per le prove, come l'indirizzo.
+const ATTESE = (process.env.GOATCOUNTER_ATTESE ?? '5,20,60').split(',').map(Number);
+
+const dorme = (ms) => new Promise((fatto) => setTimeout(fatto, ms));
+
+/** Quanto chiede di aspettare un 429: «try again in 455.18ms». */
+function attesaChiesta(corpo) {
+  const m = /try again in ([\d.]+)(ms|s)\b/.exec(corpo);
+  if (!m) return 1000;
+  return Math.ceil(Number(m[1]) * (m[2] === 's' ? 1000 : 1)) + 250;
+}
+
+async function chiedi(giorno, percorso, parametri = {}) {
   const url = new URL(`${BASE}/${percorso}`);
-  url.searchParams.set('start', INIZIO);
-  url.searchParams.set('end', FINE);
+  url.searchParams.set('start', `${giorno}T00:00:00Z`);
+  url.searchParams.set('end', `${giorno}T23:59:59Z`);
   for (const [k, v] of Object.entries(parametri)) url.searchParams.set(k, v);
 
-  const risposta = await fetch(url, {
-    headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' }
-  });
+  for (let tentativo = 0; ; tentativo++) {
+    await dorme(PAUSA);
 
-  if (!risposta.ok) {
-    const corpo = await risposta.text().catch(() => '');
-    throw new Error(
-      `${percorso}: ${risposta.status} ${risposta.statusText}${corpo ? ` — ${corpo.slice(0, 200)}` : ''}`
-    );
+    let stato = 0;
+    let messaggio;
+    let corpo = '';
+    try {
+      const risposta = await fetch(url, {
+        headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' }
+      });
+      if (risposta.ok) {
+        const dati = await risposta.json();
+        if (GREZZO) console.error(`\n── ${giorno} ${percorso} ──\n${JSON.stringify(dati, null, 2)}`);
+        return dati;
+      }
+      stato = risposta.status;
+      corpo = await risposta.text().catch(() => '');
+      messaggio = `${percorso}: ${stato} ${risposta.statusText}${corpo ? ` — ${corpo.slice(0, 200)}` : ''}`;
+    } catch (errore) {
+      // La rete stessa: si riprova come per un errore del server.
+      messaggio = `${percorso}: ${errore.message}`;
+    }
+
+    const ripetibile = stato === 0 || stato === 404 || stato === 429 || stato >= 500;
+    if (!ripetibile || tentativo >= ATTESE.length) {
+      const errore = new Error(messaggio);
+      errore.stato = stato;
+      throw errore;
+    }
+    const attesa = stato === 429 ? attesaChiesta(corpo) : ATTESE[tentativo] * 1000;
+    console.error(`  ${messaggio} — riprovo fra ${(attesa / 1000).toFixed(1)} s`);
+    await dorme(attesa);
   }
-  const dati = await risposta.json();
-  if (GREZZO) console.error(`\n── ${percorso} ──\n${JSON.stringify(dati, null, 2)}`);
-  return dati;
 }
 
 /** Come sopra, ma un errore non fa cadere l'intero rapporto. */
-async function chiediSePuoi(percorso, parametri) {
+async function chiediSePuoi(giorno, percorso, parametri) {
   try {
-    return { dati: await chiedi(percorso, parametri) };
+    return { dati: await chiedi(giorno, percorso, parametri) };
   } catch (errore) {
     console.error(`  avviso: ${errore.message}`);
     return { errore: errore.message };
@@ -133,23 +217,18 @@ function tabella(intestazione, voci) {
   ].join('\n');
 }
 
-async function main() {
-  console.error(`Rapporto per il ${GIORNO} (sito ${CODICE})`);
+async function rileva(giorno) {
+  // Il totale è l'unica chiamata indispensabile: senza, il giorno non
+  // ha rapporto. Gli elenchi, se mancano, lasciano una sezione vuota.
+  const totale = await chiedi(giorno, 'stats/total');
+  const pagine = await chiediSePuoi(giorno, 'stats/hits', { limit: 20 });
+  const paesi = await chiediSePuoi(giorno, 'stats/locations', { limit: 10 });
+  const provenienze = await chiediSePuoi(giorno, 'stats/toprefs', { limit: 10 });
+  const browser = await chiediSePuoi(giorno, 'stats/browsers', { limit: 10 });
+  const sistemi = await chiediSePuoi(giorno, 'stats/systems', { limit: 10 });
 
-  // Il totale è l'unica chiamata indispensabile: se fallisce, di solito
-  // è un problema di credenziali e va segnalato subito.
-  const totale = await chiedi('stats/total');
-
-  const [pagine, paesi, provenienze, browser, sistemi] = await Promise.all([
-    chiediSePuoi('stats/hits', { limit: 20 }),
-    chiediSePuoi('stats/locations', { limit: 10 }),
-    chiediSePuoi('stats/toprefs', { limit: 10 }),
-    chiediSePuoi('stats/browsers', { limit: 10 }),
-    chiediSePuoi('stats/systems', { limit: 10 })
-  ]);
-
-  const dati = {
-    giorno: GIORNO,
+  return {
+    giorno,
     visite: Number(totale.total ?? 0),
     eventi: Number(totale.total_events ?? 0),
     pagine: elenco(pagine.dati, 20).map((v) => ({
@@ -161,19 +240,53 @@ async function main() {
     browser: elenco(browser.dati),
     sistemi: elenco(sistemi.dati)
   };
+}
 
-  const testo = componiRapporto(dati);
+async function main() {
+  const giorni = await giorniDaRilevare();
+  console.error(
+    giorni.length === 1
+      ? `Rapporto per il ${giorni[0]} (sito ${CODICE})`
+      : `${giorni.length} giorni da rilevare, dal ${giorni[0]} al ${giorni.at(-1)} (sito ${CODICE})`
+  );
 
-  if (PROVA) {
-    console.log(testo);
-    return;
+  const falliti = [];
+  let scritti = 0;
+
+  for (const giorno of giorni) {
+    let dati;
+    try {
+      dati = await rileva(giorno);
+    } catch (errore) {
+      // Una chiave sbagliata o senza permessi non guarisce cambiando
+      // giorno: inutile insistere sugli altri.
+      if (errore.stato === 401 || errore.stato === 403) throw errore;
+      console.error(`Il ${giorno} resta senza rapporto: ${errore.message}`);
+      falliti.push(giorno);
+      continue;
+    }
+
+    const testo = componiRapporto(dati);
+    if (PROVA) {
+      console.log(testo);
+      continue;
+    }
+
+    await mkdir(CARTELLA_DATI, { recursive: true });
+    await writeFile(path.join(CARTELLA, `${giorno}.md`), testo);
+    await writeFile(path.join(CARTELLA_DATI, `${giorno}.json`), JSON.stringify(dati, null, 2) + '\n');
+    scritti++;
+    console.error(`Scritto ${CARTELLA}/${giorno}.md — ${numero(dati.visite)} visite`);
   }
 
-  await mkdir(CARTELLA_DATI, { recursive: true });
-  await writeFile(path.join(CARTELLA, `${GIORNO}.md`), testo);
-  await writeFile(path.join(CARTELLA_DATI, `${GIORNO}.json`), JSON.stringify(dati, null, 2) + '\n');
-  await rigeneraRiepilogo();
-  console.error(`Scritto ${CARTELLA}/${GIORNO}.md — ${numero(dati.visite)} visite`);
+  if (scritti) await rigeneraRiepilogo();
+
+  // Quel che è riuscito resta scritto; il resto lo recupera la prossima
+  // esecuzione. L'uscita con errore serve solo a farlo notare.
+  if (falliti.length) {
+    console.error(`Senza rapporto: ${falliti.join(', ')}.`);
+    process.exitCode = 1;
+  }
 }
 
 function componiRapporto(d) {

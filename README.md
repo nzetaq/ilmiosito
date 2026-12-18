@@ -747,15 +747,37 @@ deposita in `analisi/` un rapporto per giornata — sezioni lette, paesi,
 provenienze, browser, sistemi — più un riepilogo aggiornato degli ultimi
 sessanta giorni.
 
+**L'archivio si ripara da sé.** Ogni esecuzione rifà ieri e recupera i
+giorni che mancano negli ultimi trenta: se GitHub salta un turno, o
+GoatCounter non risponde, il buco si chiude alla volta successiva. I
+giorni riusciti si depositano anche quando qualcuno è fallito; il run
+finisce in rosso solo perché lo si noti.
+
 Non serve però aspettare la notte per il primo: dalla scheda *Actions →
 Rapporto analisi → Run workflow* si ottiene subito, indicando nel campo
 del giorno la data che interessa — **oggi stesso**, se si vuole vedere
-quanto raccolto finora. Lasciando il campo vuoto rileva ieri, che è ciò
-che serve all'esecuzione automatica ma quasi mai a una prova manuale.
+quanto raccolto finora. Lasciando vuoti i campi fa ciò che fa ogni
+notte. Il campo *dal* rifà invece ogni giorno da quella data a ieri,
+compresi quelli già presenti: serve dopo una correzione dello script,
+per riscrivere l'archivio intero.
 
 Rieseguire lo stesso giorno è innocuo: il file viene semplicemente
 riscritto con i dati aggiornati. Un rapporto generato a metà giornata
 sarà quindi completato dall'esecuzione automatica del mattino dopo.
+
+#### Le due stranezze dell'API
+
+- **Quattro richieste al secondo, non di più.** Oltre, GoatCounter
+  risponde 429. Lo script chiede le sei voci di ogni giorno una alla
+  volta, distanziate; se un 429 arriva comunque, aspetta il tempo che la
+  risposta indica e riprova.
+- **Un 404 ogni ventiquattr'ore.** La prima richiesta che arriva a più
+  di un giorno dall'ultima viene respinta con `404 not found`, mentre
+  GoatCounter aggiorna la data d'uso della chiave; ripetuta pochi secondi
+  dopo, passa. Lo script riprova fino a tre volte, dopo 5, 20 e 60
+  secondi. Fino al 18 dicembre 2026 si arrendeva al primo errore: due
+  giorni su tre sono rimasti senza rapporto, e i giorni riusciti
+  perdevano due sezioni su cinque per il limite di sopra.
 
 Per provarlo dal proprio computer, senza scrivere nulla su disco:
 
