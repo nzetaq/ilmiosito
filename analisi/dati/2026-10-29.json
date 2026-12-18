@@ -18,20 +18,6 @@
   ],
   "paesi": [],
   "provenienze": [],
-  "browser": [
-    {
-      "nome": "Chrome",
-      "titolo": "",
-      "visite": 2,
-      "unici": 0
-    }
-  ],
-  "sistemi": [
-    {
-      "nome": "Android",
-      "titolo": "",
-      "visite": 2,
-      "unici": 0
-    }
-  ]
+  "browser": [],
+  "sistemi": []
 }

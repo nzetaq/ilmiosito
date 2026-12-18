@@ -5,13 +5,13 @@
   "pagine": [
     {
       "nome": "/ · home",
-      "titolo": "NZQ — Home",
+      "titolo": "Luca Antonini — Home",
       "visite": 8,
       "unici": 0
     },
     {
       "nome": "/articoli",
-      "titolo": "NZQ — Articoli",
+      "titolo": "Luca Antonini — Articoli",
       "visite": 4,
       "unici": 0
     },
@@ -62,13 +62,13 @@
     {
       "nome": "Italy",
       "titolo": "",
-      "visite": 29,
+      "visite": 45,
       "unici": 0
     },
     {
       "nome": "United States",
       "titolo": "",
-      "visite": 2,
+      "visite": 4,
       "unici": 0
     }
   ],
@@ -80,6 +80,44 @@
       "unici": 0
     }
   ],
-  "browser": [],
-  "sistemi": []
+  "browser": [
+    {
+      "nome": "Chrome",
+      "titolo": "",
+      "visite": 25,
+      "unici": 0
+    },
+    {
+      "nome": "Safari",
+      "titolo": "",
+      "visite": 13,
+      "unici": 0
+    },
+    {
+      "nome": "",
+      "titolo": "",
+      "visite": 11,
+      "unici": 0
+    }
+  ],
+  "sistemi": [
+    {
+      "nome": "macOS",
+      "titolo": "",
+      "visite": 26,
+      "unici": 0
+    },
+    {
+      "nome": "Android",
+      "titolo": "",
+      "visite": 21,
+      "unici": 0
+    },
+    {
+      "nome": "Windows",
+      "titolo": "",
+      "visite": 2,
+      "unici": 0
+    }
+  ]
 }

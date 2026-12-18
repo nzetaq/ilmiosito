@@ -5,7 +5,7 @@
   "pagine": [
     {
       "nome": "/ · home",
-      "titolo": "NZQ — Home",
+      "titolo": "Luca Antonini — Home",
       "visite": 1,
       "unici": 0
     }
@@ -18,7 +18,14 @@
       "unici": 0
     }
   ],
-  "provenienze": [],
+  "provenienze": [
+    {
+      "nome": "",
+      "titolo": "",
+      "visite": 1,
+      "unici": 0
+    }
+  ],
   "browser": [
     {
       "nome": "Chrome",
@@ -27,5 +34,12 @@
       "unici": 0
     }
   ],
-  "sistemi": []
+  "sistemi": [
+    {
+      "nome": "Android",
+      "titolo": "",
+      "visite": 1,
+      "unici": 0
+    }
+  ]
 }

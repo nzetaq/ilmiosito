@@ -1,0 +1,45 @@
+{
+  "giorno": "2026-09-02",
+  "visite": 1,
+  "eventi": 0,
+  "pagine": [
+    {
+      "nome": "/ · home",
+      "titolo": "Luca Antonini — Home",
+      "visite": 1,
+      "unici": 0
+    }
+  ],
+  "paesi": [
+    {
+      "nome": "Sweden",
+      "titolo": "",
+      "visite": 1,
+      "unici": 0
+    }
+  ],
+  "provenienze": [
+    {
+      "nome": "www.facebook.com",
+      "titolo": "",
+      "visite": 1,
+      "unici": 0
+    }
+  ],
+  "browser": [
+    {
+      "nome": "Chrome",
+      "titolo": "",
+      "visite": 1,
+      "unici": 0
+    }
+  ],
+  "sistemi": [
+    {
+      "nome": "Windows",
+      "titolo": "",
+      "visite": 1,
+      "unici": 0
+    }
+  ]
+}

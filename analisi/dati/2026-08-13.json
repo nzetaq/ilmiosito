@@ -11,7 +11,7 @@
     },
     {
       "nome": "/articoli",
-      "titolo": "NZQ — Articoli",
+      "titolo": "Luca Antonini — Articoli",
       "visite": 5,
       "unici": 0
     },
@@ -47,24 +47,38 @@
     },
     {
       "nome": "/ · home",
-      "titolo": "NZQ — Home",
+      "titolo": "Luca Antonini — Home",
       "visite": 3,
       "unici": 0
     }
   ],
-  "paesi": [],
-  "provenienze": [],
+  "paesi": [
+    {
+      "nome": "Italy",
+      "titolo": "",
+      "visite": 35,
+      "unici": 0
+    }
+  ],
+  "provenienze": [
+    {
+      "nome": "",
+      "titolo": "",
+      "visite": 28,
+      "unici": 0
+    }
+  ],
   "browser": [
     {
       "nome": "Safari",
       "titolo": "",
-      "visite": 17,
+      "visite": 23,
       "unici": 0
     },
     {
       "nome": "Chrome",
       "titolo": "",
-      "visite": 11,
+      "visite": 12,
       "unici": 0
     }
   ],
@@ -72,13 +86,13 @@
     {
       "nome": "macOS",
       "titolo": "",
-      "visite": 17,
+      "visite": 23,
       "unici": 0
     },
     {
       "nome": "Android",
       "titolo": "",
-      "visite": 8,
+      "visite": 9,
       "unici": 0
     },
     {

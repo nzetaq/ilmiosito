@@ -1,0 +1,87 @@
+{
+  "giorno": "2026-08-14",
+  "visite": 7,
+  "eventi": 0,
+  "pagine": [
+    {
+      "nome": "/scritti",
+      "titolo": "NZQ — Poesie & Testi",
+      "visite": 2,
+      "unici": 0
+    },
+    {
+      "nome": "/galleria",
+      "titolo": "NZQ — Galleria",
+      "visite": 1,
+      "unici": 0
+    },
+    {
+      "nome": "/il-diavolo-veste-pravda",
+      "titolo": "NZQ — Il Diavolo veste Pravda",
+      "visite": 1,
+      "unici": 0
+    },
+    {
+      "nome": "/giornale",
+      "titolo": "NZQ — Giornale",
+      "visite": 1,
+      "unici": 0
+    },
+    {
+      "nome": "/articoli",
+      "titolo": "Luca Antonini — Articoli",
+      "visite": 1,
+      "unici": 0
+    },
+    {
+      "nome": "/ · home",
+      "titolo": "Luca Antonini — Home",
+      "visite": 1,
+      "unici": 0
+    }
+  ],
+  "paesi": [
+    {
+      "nome": "Italy",
+      "titolo": "",
+      "visite": 7,
+      "unici": 0
+    }
+  ],
+  "provenienze": [
+    {
+      "nome": "",
+      "titolo": "",
+      "visite": 7,
+      "unici": 0
+    }
+  ],
+  "browser": [
+    {
+      "nome": "Safari",
+      "titolo": "",
+      "visite": 6,
+      "unici": 0
+    },
+    {
+      "nome": "Chrome",
+      "titolo": "",
+      "visite": 1,
+      "unici": 0
+    }
+  ],
+  "sistemi": [
+    {
+      "nome": "macOS",
+      "titolo": "",
+      "visite": 6,
+      "unici": 0
+    },
+    {
+      "nome": "Android",
+      "titolo": "",
+      "visite": 1,
+      "unici": 0
+    }
+  ]
+}

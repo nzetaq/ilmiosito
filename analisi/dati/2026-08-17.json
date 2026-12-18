@@ -23,7 +23,7 @@
     },
     {
       "nome": "/ · home",
-      "titolo": "NZQ — Home",
+      "titolo": "Luca Antonini — Home",
       "visite": 1,
       "unici": 0
     }
@@ -44,6 +44,20 @@
       "unici": 0
     }
   ],
-  "browser": [],
-  "sistemi": []
+  "browser": [
+    {
+      "nome": "Chrome",
+      "titolo": "",
+      "visite": 4,
+      "unici": 0
+    }
+  ],
+  "sistemi": [
+    {
+      "nome": "Android",
+      "titolo": "",
+      "visite": 4,
+      "unici": 0
+    }
+  ]
 }

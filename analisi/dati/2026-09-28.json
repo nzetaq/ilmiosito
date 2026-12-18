@@ -3,8 +3,29 @@
   "visite": 0,
   "eventi": 0,
   "pagine": [],
-  "paesi": [],
+  "paesi": [
+    {
+      "nome": "Italy",
+      "titolo": "",
+      "visite": 2,
+      "unici": 0
+    }
+  ],
   "provenienze": [],
-  "browser": [],
-  "sistemi": []
+  "browser": [
+    {
+      "nome": "Safari",
+      "titolo": "",
+      "visite": 2,
+      "unici": 0
+    }
+  ],
+  "sistemi": [
+    {
+      "nome": "macOS",
+      "titolo": "",
+      "visite": 2,
+      "unici": 0
+    }
+  ]
 }

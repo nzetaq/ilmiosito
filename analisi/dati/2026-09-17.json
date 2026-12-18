@@ -5,7 +5,7 @@
   "pagine": [
     {
       "nome": "/ · home",
-      "titolo": "NZQ — Home",
+      "titolo": "Luca Antonini — Home",
       "visite": 2,
       "unici": 0
     }
@@ -14,17 +14,31 @@
     {
       "nome": "Italy",
       "titolo": "",
-      "visite": 3,
+      "visite": 4,
       "unici": 0
     }
   ],
-  "provenienze": [],
-  "browser": [],
+  "provenienze": [
+    {
+      "nome": "Google",
+      "titolo": "",
+      "visite": 2,
+      "unici": 0
+    }
+  ],
+  "browser": [
+    {
+      "nome": "Safari",
+      "titolo": "",
+      "visite": 4,
+      "unici": 0
+    }
+  ],
   "sistemi": [
     {
       "nome": "iOS",
       "titolo": "",
-      "visite": 3,
+      "visite": 4,
       "unici": 0
     }
   ]

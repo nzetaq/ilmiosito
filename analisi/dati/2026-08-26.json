@@ -1,0 +1,31 @@
+{
+  "giorno": "2026-08-26",
+  "visite": 0,
+  "eventi": 0,
+  "pagine": [],
+  "paesi": [
+    {
+      "nome": "United States",
+      "titolo": "",
+      "visite": 1,
+      "unici": 0
+    }
+  ],
+  "provenienze": [],
+  "browser": [
+    {
+      "nome": "Chrome",
+      "titolo": "",
+      "visite": 1,
+      "unici": 0
+    }
+  ],
+  "sistemi": [
+    {
+      "nome": "Linux",
+      "titolo": "",
+      "visite": 1,
+      "unici": 0
+    }
+  ]
+}

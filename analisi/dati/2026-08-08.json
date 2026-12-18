@@ -1,0 +1,111 @@
+{
+  "giorno": "2026-08-08",
+  "visite": 20,
+  "eventi": 0,
+  "pagine": [
+    {
+      "nome": "/ · home",
+      "titolo": "Luca Antonini — Home",
+      "visite": 7,
+      "unici": 0
+    },
+    {
+      "nome": "/giornale",
+      "titolo": "NZQ — Giornale",
+      "visite": 3,
+      "unici": 0
+    },
+    {
+      "nome": "/articoli",
+      "titolo": "Luca Antonini — Articoli",
+      "visite": 3,
+      "unici": 0
+    },
+    {
+      "nome": "/artificiosa",
+      "titolo": "NZQ — I.A.",
+      "visite": 2,
+      "unici": 0
+    },
+    {
+      "nome": "/appunti",
+      "titolo": "NZQ — Appunti",
+      "visite": 2,
+      "unici": 0
+    },
+    {
+      "nome": "/scritti",
+      "titolo": "NZQ — Poesie & Testi",
+      "visite": 2,
+      "unici": 0
+    },
+    {
+      "nome": "/tesi",
+      "titolo": "NZQ — Tesi",
+      "visite": 1,
+      "unici": 0
+    }
+  ],
+  "paesi": [
+    {
+      "nome": "Italy",
+      "titolo": "",
+      "visite": 16,
+      "unici": 0
+    },
+    {
+      "nome": "United States",
+      "titolo": "",
+      "visite": 6,
+      "unici": 0
+    }
+  ],
+  "provenienze": [
+    {
+      "nome": "",
+      "titolo": "",
+      "visite": 20,
+      "unici": 0
+    }
+  ],
+  "browser": [
+    {
+      "nome": "Chrome",
+      "titolo": "",
+      "visite": 13,
+      "unici": 0
+    },
+    {
+      "nome": "Safari",
+      "titolo": "",
+      "visite": 5,
+      "unici": 0
+    },
+    {
+      "nome": "",
+      "titolo": "",
+      "visite": 4,
+      "unici": 0
+    }
+  ],
+  "sistemi": [
+    {
+      "nome": "Android",
+      "titolo": "",
+      "visite": 10,
+      "unici": 0
+    },
+    {
+      "nome": "macOS",
+      "titolo": "",
+      "visite": 9,
+      "unici": 0
+    },
+    {
+      "nome": "Windows",
+      "titolo": "",
+      "visite": 3,
+      "unici": 0
+    }
+  ]
+}

@@ -32,6 +32,20 @@
       "unici": 0
     }
   ],
-  "browser": [],
-  "sistemi": []
+  "browser": [
+    {
+      "nome": "Chrome",
+      "titolo": "",
+      "visite": 2,
+      "unici": 0
+    }
+  ],
+  "sistemi": [
+    {
+      "nome": "macOS",
+      "titolo": "",
+      "visite": 2,
+      "unici": 0
+    }
+  ]
 }

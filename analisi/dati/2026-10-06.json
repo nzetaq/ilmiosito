@@ -1,0 +1,31 @@
+{
+  "giorno": "2026-10-06",
+  "visite": 0,
+  "eventi": 0,
+  "pagine": [],
+  "paesi": [
+    {
+      "nome": "Germany",
+      "titolo": "",
+      "visite": 1,
+      "unici": 0
+    }
+  ],
+  "provenienze": [],
+  "browser": [
+    {
+      "nome": "Safari",
+      "titolo": "",
+      "visite": 1,
+      "unici": 0
+    }
+  ],
+  "sistemi": [
+    {
+      "nome": "iOS",
+      "titolo": "",
+      "visite": 1,
+      "unici": 0
+    }
+  ]
+}

@@ -58,13 +58,27 @@
       "unici": 0
     }
   ],
-  "paesi": [],
-  "provenienze": [],
+  "paesi": [
+    {
+      "nome": "Italy",
+      "titolo": "",
+      "visite": 13,
+      "unici": 0
+    }
+  ],
+  "provenienze": [
+    {
+      "nome": "",
+      "titolo": "",
+      "visite": 9,
+      "unici": 0
+    }
+  ],
   "browser": [
     {
       "nome": "Safari",
       "titolo": "",
-      "visite": 9,
+      "visite": 13,
       "unici": 0
     }
   ],
@@ -72,7 +86,7 @@
     {
       "nome": "macOS",
       "titolo": "",
-      "visite": 9,
+      "visite": 13,
       "unici": 0
     }
   ]
