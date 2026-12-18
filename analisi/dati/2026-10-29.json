@@ -16,8 +16,36 @@
       "unici": 0
     }
   ],
-  "paesi": [],
-  "provenienze": [],
-  "browser": [],
-  "sistemi": []
+  "paesi": [
+    {
+      "nome": "Italy",
+      "titolo": "",
+      "visite": 2,
+      "unici": 0
+    }
+  ],
+  "provenienze": [
+    {
+      "nome": "",
+      "titolo": "",
+      "visite": 2,
+      "unici": 0
+    }
+  ],
+  "browser": [
+    {
+      "nome": "Chrome",
+      "titolo": "",
+      "visite": 2,
+      "unici": 0
+    }
+  ],
+  "sistemi": [
+    {
+      "nome": "Android",
+      "titolo": "",
+      "visite": 2,
+      "unici": 0
+    }
+  ]
 }

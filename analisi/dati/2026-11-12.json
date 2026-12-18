@@ -18,8 +18,22 @@
       "unici": 0
     }
   ],
-  "provenienze": [],
-  "browser": [],
+  "provenienze": [
+    {
+      "nome": "twitter.com/search?q=https%3A%2F%2Ft.co%2F6q6Ef2YK7E",
+      "titolo": "",
+      "visite": 1,
+      "unici": 0
+    }
+  ],
+  "browser": [
+    {
+      "nome": "Chrome",
+      "titolo": "",
+      "visite": 1,
+      "unici": 0
+    }
+  ],
   "sistemi": [
     {
       "nome": "Android",
