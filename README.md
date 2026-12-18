@@ -765,19 +765,26 @@ Rieseguire lo stesso giorno è innocuo: il file viene semplicemente
 riscritto con i dati aggiornati. Un rapporto generato a metà giornata
 sarà quindi completato dall'esecuzione automatica del mattino dopo.
 
-#### Le due stranezze dell'API
+#### Le stranezze dell'API
 
-- **Quattro richieste al secondo, non di più.** Oltre, GoatCounter
-  risponde 429. Lo script chiede le sei voci di ogni giorno una alla
-  volta, distanziate; se un 429 arriva comunque, aspetta il tempo che la
-  risposta indica e riprova.
+- **Quattro richieste al secondo e cinquecento l'ora.** Oltre, GoatCounter
+  risponde 429 e dice quanto aspettare. Lo script chiede le sei voci di
+  ogni giorno una alla volta, distanziate, e a un 429 aspetta il tempo
+  indicato — anche quasi un'ora, quando a esaurirsi è la quota oraria —
+  poi riprende da dove era. La quota conta solo nei recuperi lunghi:
+  cinquecento richieste coprono un'ottantina di giorni, e rifare
+  l'archivio da agosto richiede quindi un'attesa a metà strada.
+- **Un giorno è completo o non c'è.** Se una delle sei risposte manca
+  anche dopo i tentativi, il giorno non viene scritto e resta fra quelli
+  da recuperare: «Nessun dato» in una sezione vuol dire nessuna visita,
+  mai una risposta mancata.
 - **Un 404 ogni ventiquattr'ore.** La prima richiesta che arriva a più
   di un giorno dall'ultima viene respinta con `404 not found`, mentre
   GoatCounter aggiorna la data d'uso della chiave; ripetuta pochi secondi
   dopo, passa. Lo script riprova fino a tre volte, dopo 5, 20 e 60
   secondi. Fino al 18 dicembre 2026 si arrendeva al primo errore: due
   giorni su tre sono rimasti senza rapporto, e i giorni riusciti
-  perdevano due sezioni su cinque per il limite di sopra.
+  perdevano due sezioni su cinque per il limite al secondo.
 
 Per provarlo dal proprio computer, senza scrivere nulla su disco:
 

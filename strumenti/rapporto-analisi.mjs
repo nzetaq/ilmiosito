@@ -110,9 +110,16 @@ async function giorniDaRilevare() {
 // L'indirizzo si può sostituire per le prove, senza toccare il codice.
 const BASE = process.env.GOATCOUNTER_BASE || `https://${CODICE}.goatcounter.com/api/v0`;
 
-// GoatCounter accetta quattro richieste al secondo: oltre risponde 429.
-// Le richieste partono quindi una alla volta, distanziate.
+// GoatCounter accetta quattro richieste al secondo e cinquecento l'ora;
+// oltre risponde 429 dicendo quanto aspettare. Le richieste partono
+// quindi una alla volta, distanziate. Il limite orario conta solo nei
+// recuperi lunghi: ogni giorno costa sei richieste, e cinquecento ne
+// coprono un'ottantina.
 const PAUSA = Number(process.env.GOATCOUNTER_PAUSA ?? 300);
+
+// Il limite orario non chiede mai più di un'ora: oltre qualcosa non va,
+// e conviene fermarsi invece di occupare la macchina di GitHub.
+const ATTESA_MASSIMA = Number(process.env.GOATCOUNTER_ATTESA_MASSIMA ?? 65 * 60) * 1000;
 
 // Secondi di attesa prima del secondo, terzo e quarto tentativo.
 // Il caso tipico è il 404: la prima richiesta che arriva a più di
@@ -125,12 +132,31 @@ const ATTESE = (process.env.GOATCOUNTER_ATTESE ?? '5,20,60').split(',').map(Numb
 
 const dorme = (ms) => new Promise((fatto) => setTimeout(fatto, ms));
 
-/** Quanto chiede di aspettare un 429: «try again in 455.18ms». */
-function attesaChiesta(corpo) {
-  const m = /try again in ([\d.]+)(ms|s)\b/.exec(corpo);
-  if (!m) return 1000;
-  return Math.ceil(Number(m[1]) * (m[2] === 's' ? 1000 : 1)) + 250;
+/** Una durata scritta alla maniera di Go: «455.18ms», «55m49.2s», «1h2m». */
+function durata(testo) {
+  const unita = { h: 3600e3, m: 60e3, s: 1e3, ms: 1, µs: 1e-3, us: 1e-3, ns: 1e-6 };
+  let ms = 0;
+  for (const [, n, u] of testo.matchAll(/([\d.]+)(h|ms|µs|us|ns|m|s)/g)) ms += Number(n) * unita[u];
+  return Math.ceil(ms);
 }
+
+/** Quanto chiede di aspettare un 429: dall'intestazione, o dal messaggio. */
+function attesaChiesta(risposta, corpo) {
+  // Retry-After è in secondi interi: «0» per le attese sotto il secondo,
+  // che allora si leggono dal messaggio.
+  const secondi = Number(risposta.headers.get('retry-after'));
+  if (secondi > 0) return secondi * 1000 + 250;
+  const m = /try again in ([\dhmsµun.]+)/.exec(corpo);
+  return (m ? durata(m[1]) : 750) + 250;
+}
+
+function errore(messaggio, stato) {
+  const e = new Error(messaggio);
+  e.stato = stato;
+  return e;
+}
+
+const orario = (ms) => new Date(Date.now() + ms).toISOString().slice(11, 16);
 
 async function chiedi(giorno, percorso, parametri = {}) {
   const url = new URL(`${BASE}/${percorso}`);
@@ -138,14 +164,17 @@ async function chiedi(giorno, percorso, parametri = {}) {
   url.searchParams.set('end', `${giorno}T23:59:59Z`);
   for (const [k, v] of Object.entries(parametri)) url.searchParams.set(k, v);
 
-  for (let tentativo = 0; ; tentativo++) {
+  let tentativi = 0;
+  let limiti = 0;
+  for (;;) {
     await dorme(PAUSA);
 
     let stato = 0;
     let messaggio;
     let corpo = '';
+    let risposta;
     try {
-      const risposta = await fetch(url, {
+      risposta = await fetch(url, {
         headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' }
       });
       if (risposta.ok) {
@@ -156,30 +185,30 @@ async function chiedi(giorno, percorso, parametri = {}) {
       stato = risposta.status;
       corpo = await risposta.text().catch(() => '');
       messaggio = `${percorso}: ${stato} ${risposta.statusText}${corpo ? ` — ${corpo.slice(0, 200)}` : ''}`;
-    } catch (errore) {
+    } catch (e) {
       // La rete stessa: si riprova come per un errore del server.
-      messaggio = `${percorso}: ${errore.message}`;
+      messaggio = `${percorso}: ${e.message}`;
     }
 
-    const ripetibile = stato === 0 || stato === 404 || stato === 429 || stato >= 500;
-    if (!ripetibile || tentativo >= ATTESE.length) {
-      const errore = new Error(messaggio);
-      errore.stato = stato;
-      throw errore;
+    // Il limite non è un guasto: si aspetta quanto chiesto, senza
+    // consumare i tentativi.
+    if (stato === 429) {
+      const attesa = attesaChiesta(risposta, corpo);
+      if (attesa > ATTESA_MASSIMA || ++limiti > 10) throw errore(messaggio, stato);
+      if (attesa > 60e3) {
+        console.error(`  limite orario di GoatCounter raggiunto: riprendo alle ${orario(attesa)} UTC`);
+      } else if (limiti > 1) {
+        console.error(`  ${messaggio} — riprovo fra ${(attesa / 1000).toFixed(1)} s`);
+      }
+      await dorme(attesa);
+      continue;
     }
-    const attesa = stato === 429 ? attesaChiesta(corpo) : ATTESE[tentativo] * 1000;
+
+    const ripetibile = stato === 0 || stato === 404 || stato >= 500;
+    if (!ripetibile || tentativi >= ATTESE.length) throw errore(messaggio, stato);
+    const attesa = ATTESE[tentativi++] * 1000;
     console.error(`  ${messaggio} — riprovo fra ${(attesa / 1000).toFixed(1)} s`);
     await dorme(attesa);
-  }
-}
-
-/** Come sopra, ma un errore non fa cadere l'intero rapporto. */
-async function chiediSePuoi(giorno, percorso, parametri) {
-  try {
-    return { dati: await chiedi(giorno, percorso, parametri) };
-  } catch (errore) {
-    console.error(`  avviso: ${errore.message}`);
-    return { errore: errore.message };
   }
 }
 
@@ -218,27 +247,29 @@ function tabella(intestazione, voci) {
 }
 
 async function rileva(giorno) {
-  // Il totale è l'unica chiamata indispensabile: senza, il giorno non
-  // ha rapporto. Gli elenchi, se mancano, lasciano una sezione vuota.
+  // Servono tutte e sei le risposte. Una sezione con «Nessun dato» deve
+  // voler dire nessuna visita, non una risposta mancata: un giorno
+  // incompleto non si scrive, resta fra i mancanti e lo recupera
+  // l'esecuzione successiva.
   const totale = await chiedi(giorno, 'stats/total');
-  const pagine = await chiediSePuoi(giorno, 'stats/hits', { limit: 20 });
-  const paesi = await chiediSePuoi(giorno, 'stats/locations', { limit: 10 });
-  const provenienze = await chiediSePuoi(giorno, 'stats/toprefs', { limit: 10 });
-  const browser = await chiediSePuoi(giorno, 'stats/browsers', { limit: 10 });
-  const sistemi = await chiediSePuoi(giorno, 'stats/systems', { limit: 10 });
+  const pagine = await chiedi(giorno, 'stats/hits', { limit: 20 });
+  const paesi = await chiedi(giorno, 'stats/locations', { limit: 10 });
+  const provenienze = await chiedi(giorno, 'stats/toprefs', { limit: 10 });
+  const browser = await chiedi(giorno, 'stats/browsers', { limit: 10 });
+  const sistemi = await chiedi(giorno, 'stats/systems', { limit: 10 });
 
   return {
     giorno,
     visite: Number(totale.total ?? 0),
     eventi: Number(totale.total_events ?? 0),
-    pagine: elenco(pagine.dati, 20).map((v) => ({
+    pagine: elenco(pagine, 20).map((v) => ({
       ...v,
       nome: v.nome === '/' ? '/ · home' : v.nome
     })),
-    paesi: elenco(paesi.dati),
-    provenienze: elenco(provenienze.dati),
-    browser: elenco(browser.dati),
-    sistemi: elenco(sistemi.dati)
+    paesi: elenco(paesi),
+    provenienze: elenco(provenienze),
+    browser: elenco(browser),
+    sistemi: elenco(sistemi)
   };
 }
 
@@ -253,16 +284,19 @@ async function main() {
   const falliti = [];
   let scritti = 0;
 
-  for (const giorno of giorni) {
+  for (const [i, giorno] of giorni.entries()) {
     let dati;
     try {
       dati = await rileva(giorno);
-    } catch (errore) {
-      // Una chiave sbagliata o senza permessi non guarisce cambiando
-      // giorno: inutile insistere sugli altri.
-      if (errore.stato === 401 || errore.stato === 403) throw errore;
-      console.error(`Il ${giorno} resta senza rapporto: ${errore.message}`);
+    } catch (e) {
+      console.error(`Il ${giorno} resta senza rapporto: ${e.message}`);
       falliti.push(giorno);
+      // Una chiave sbagliata, o un limite che chiede ore, non guarisce
+      // cambiando giorno: inutile insistere sugli altri.
+      if (e.stato === 401 || e.stato === 403 || e.stato === 429) {
+        falliti.push(...giorni.slice(i + 1));
+        break;
+      }
       continue;
     }
 
@@ -284,7 +318,12 @@ async function main() {
   // Quel che è riuscito resta scritto; il resto lo recupera la prossima
   // esecuzione. L'uscita con errore serve solo a farlo notare.
   if (falliti.length) {
-    console.error(`Senza rapporto: ${falliti.join(', ')}.`);
+    console.error(
+      falliti.length === 1
+        ? `Senza rapporto: ${falliti[0]}.`
+        : `Senza rapporto ${falliti.length} giorni: ${falliti.slice(0, 5).join(', ')}` +
+            (falliti.length > 5 ? ` … ${falliti.at(-1)}.` : '.')
+    );
     process.exitCode = 1;
   }
 }
