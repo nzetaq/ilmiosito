@@ -1,0 +1,57 @@
+{
+  "giorno": "2026-12-18",
+  "visite": 1,
+  "eventi": 0,
+  "pagine": [
+    {
+      "nome": "/articoli",
+      "titolo": "Luca Antonini — Articoli",
+      "visite": 1,
+      "unici": 0
+    }
+  ],
+  "paesi": [
+    {
+      "nome": "United States",
+      "titolo": "",
+      "visite": 3,
+      "unici": 0
+    },
+    {
+      "nome": "Italy",
+      "titolo": "",
+      "visite": 1,
+      "unici": 0
+    }
+  ],
+  "provenienze": [
+    {
+      "nome": "",
+      "titolo": "",
+      "visite": 1,
+      "unici": 0
+    }
+  ],
+  "browser": [
+    {
+      "nome": "Chrome",
+      "titolo": "",
+      "visite": 4,
+      "unici": 0
+    }
+  ],
+  "sistemi": [
+    {
+      "nome": "Windows",
+      "titolo": "",
+      "visite": 3,
+      "unici": 0
+    },
+    {
+      "nome": "macOS",
+      "titolo": "",
+      "visite": 1,
+      "unici": 0
+    }
+  ]
+}
