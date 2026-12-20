@@ -3,10 +3,11 @@
 Rapporti generati una volta al giorno da GitHub Actions, a partire
 dai dati di GoatCounter. Un file per giornata; qui il riepilogo.
 
-**Ultimi 60 giorni:** 16 visite complessive, media di 0 al giorno.
+**Ultimi 60 giorni:** 20 visite complessive, media di 0 al giorno.
 
 | Giorno | Visite | Sezione più letta |
 | --- | ---: | --- |
+| [2026-12-19](2026-12-19.md) | 4 | / · home |
 | [2026-12-18](2026-12-18.md) | 1 | /articoli |
 | [2026-12-17](2026-12-17.md) | 0 | — |
 | [2026-12-16](2026-12-16.md) | 0 | — |
@@ -66,7 +67,6 @@ dai dati di GoatCounter. Un file per giornata; qui il riepilogo.
 | [2026-10-23](2026-10-23.md) | 0 | — |
 | [2026-10-22](2026-10-22.md) | 0 | — |
 | [2026-10-21](2026-10-21.md) | 0 | — |
-| [2026-10-20](2026-10-20.md) | 0 | — |
 
 ---
 
