@@ -3,6 +3,7 @@
     di ripiego nzetaq.github.io/ilmiosito/. La pagina 404, servita a
     qualsiasi profondità, ha invece bisogno di percorsi assoluti. -#}
 {%- set base = radice | default('', true) -%}
+{%- set stili = site.stili if editoriale else site.stiliArchivio -%}
 
 {#- I blocchi inline della pagina sono catturati qui, prima di
     essere stampati più sotto: dalla stessa variabile si ricava
@@ -30,18 +31,24 @@
       };
       radice.setAttribute('data-stile', scegli(
         'au-stile',
-        [{% for s in site.stili %}'{{ s.id }}'{% if not loop.last %}, {% endif %}{% endfor %}],
-        '{{ site.stili[0].id }}'));
+        [{% for s in stili %}'{{ s.id }}'{% if not loop.last %}, {% endif %}{% endfor %}],
+        '{{ stili[0].id }}'));
       radice.setAttribute('data-tema', scegli(
         'au-tema',
         [{% for t in site.temi %}'{{ t.id }}'{% if not loop.last %}, {% endif %}{% endfor %}],
-        '{{ site.temi[0].id }}',
+        {% if editoriale %}radice.dataset.stile === 'pulsar' ? 'notte' : 'giorno'{% else %}'{{ site.temi[0].id }}'{% endif %},
         { carta: 'giorno' }));
       try {
         if (!localStorage.getItem('au-tema') && localStorage.getItem('au-theme') === 'light') {
           radice.setAttribute('data-tema', 'giorno');
         }
       } catch (e) {}
+      {% if editoriale %}
+      radice.classList.toggle('night', radice.dataset.tema !== 'giorno');
+      document.querySelectorAll('link[data-foglio]').forEach(function (link) {
+        link.media = link.dataset.foglio === radice.dataset.stile ? 'all' : 'not all';
+      });
+      {% endif %}
 
       // La lingua dell'impalcatura. Qui si decide soltanto quale sia:
       // le parole le cambia lo script in fondo al corpo, che è il
@@ -142,11 +149,15 @@
       // dell'indirizzo si aggiorna senza aggiungere un passo alla
       // cronologia, così il tasto indietro non rimbalza fra le due
       // forme dello stesso posto.
+      {% if editoriale %}
+      var valide = ['home', 'articoli', 'tesi'];
+      {% else %}
       var valide = [{% for s in site.sezioni %}'{{ s.id }}'{% if not loop.last %}, {% endif %}{% endfor %}];
+      {% endif %}
       var rinominate = { {% for s in site.sezioni %}{% if s.era %}'{{ s.era }}': '{{ s.id }}'{% if not loop.last %}, {% endif %}{% endif %}{% endfor %} };
-      var sezione = 'home';
+      var sezione = '{{ "scritti" if archivio else "home" }}';
       try {
-        var id = decodeURIComponent(location.hash.replace(/^#/, ''));
+        var id = decodeURIComponent(location.hash.replace(/^#/, '').split('?')[0]);
         if (rinominate[id]) {
           id = rinominate[id];
           if (history.replaceState) history.replaceState(null, '', '#' + id);
@@ -154,6 +165,9 @@
         if (valide.indexOf(id) !== -1) sezione = id;
       } catch (e) {}
       radice.setAttribute('data-sez', sezione);
+      {% if editoriale %}
+      radice.dataset.page = sezione;
+      {% endif %}
     })();
 {%- endset -%}
 
@@ -195,7 +209,10 @@
 
       raccogli(
         'data-en',
-        function (n) { return n.textContent; },
+        function (n) {
+          {% if editoriale %}n.dataset.it = n.textContent;{% endif %}
+          return n.textContent;
+        },
         function (n, v) { n.textContent = v; });
       raccogli(
         'data-en-segnaposto',
@@ -223,6 +240,10 @@
 {%- endset -%}
 
 {%- set stileSenzaJs -%}
+    {% if editoriale %}
+      :root main section[hidden] { display: block !important; }
+      .actions, nav, .catalog aside, .result-head, #copy, .topics { display: none !important; }
+    {% else %}
       /* Il selettore è volutamente più specifico di quello del foglio
          principale: così queste regole vincono per specificità e non
          per ordine di dichiarazione. */
@@ -235,9 +256,10 @@
          cursori, né la scelta del tema, né la ricerca. Mostrarli
          sarebbe promettere ciò che non si può mantenere. */
       :root .au-comandi { display: none; }
+    {% endif %}
 {%- endset -%}
 <!DOCTYPE html>
-<html lang="{{ site.lingua }}">
+<html lang="{{ site.lingua }}"{% if editoriale %} data-stile="modello"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -314,6 +336,7 @@
      Le condizioni sono le stesse del foglio di stile: dove il
      puntatore disegnato non varrebbe, i file non vengono nemmeno
      chiesti. Ogni schermo scarica solo la risoluzione che userà. -#}
+  {% if not editoriale %}
   {%- set finestraFine = '(pointer: fine) and (prefers-contrast: no-preference)' %}
   <link rel="preload" as="image" href="{{ base }}assets/img/cursore.svg"
         media="{{ finestraFine }} and (max-resolution: 1.9dppx)">
@@ -323,6 +346,7 @@
         media="{{ finestraFine }} and (min-resolution: 2dppx)">
   <link rel="preload" as="image" href="{{ base }}assets/img/mano-2x.svg"
         media="{{ finestraFine }} and (min-resolution: 2dppx)">
+  {% endif %}
 
   {#- Perché il lettore di feed lo trovi da sé: chi incolla
      l'indirizzo del sito nel proprio lettore, senza sapere che esiste
@@ -350,6 +374,12 @@
      né il tema sbagliato, né la sezione sbagliata, né la lingua
      sbagliata. Il codice è quello catturato in cima al file, di cui la
      policy dichiara l'impronta. #}
+  {% if editoriale %}
+  <link rel="stylesheet" href="assets/css/editoriale.css?v={{ 'src/assets/css/editoriale.css' | versione }}">
+  {% for s in stili %}{% if s.id != 'modello' %}
+  <link rel="stylesheet" data-foglio="{{ s.id }}" media="not all" href="assets/css/{{ s.id }}.css?v={{ ('src/assets/css/' + s.id + '.css') | versione }}">
+  {% endif %}{% endfor %}
+  {% endif %}
   <script>{{ avvio | safe }}</script>
 
   {#- I caratteri stanno in assets/font/ e sono dichiarati in cima al
@@ -364,7 +394,9 @@
      minuti e non si può cambiare: senza questo, una pagina nuova può
      ritrovarsi con lo stile vecchio, e basta un nome di classe cambiato
      perché la pagina si scomponga. -#}
+  {% if not editoriale %}
   <link rel="stylesheet" href="{{ base }}assets/css/style.css?v={{ 'src/assets/css/style.css' | versione }}">
+  {% endif %}
   {%- if foglioExtra %}
   {#- Un foglio in più per una pagina sola: la redazione non deve pesare
      sul foglio che scaricano tutti gli altri. -#}

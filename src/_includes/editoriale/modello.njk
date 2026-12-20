@@ -1,0 +1,31 @@
+  <div class="mast">
+    <h1>{{ project() }}</h1>
+    <p>{{ tr('La sostanza sociale','The Social Substance') }}</p>
+  </div>
+  <div class="rivista">
+    <article class="lead">
+      <div>
+        <div class="kicker label">{{ tr('In copertina','Cover story') }}</div>
+        <h2><a {{ external(lead) }}>{{ tr(lead.question or lead.titolo,lead.questionEn or lead.titoloEn) }}</a></h2>
+        {% if lead.question %}<p class="review">{{ tr('Recensione','Review of') }} <i lang="en">{{ lead.titolo | replace('Recensione ', '') }}</i></p>{% endif %}
+        <p class="summary">{{ tr(lead.detail or lead.text,lead.detailEn or lead.sommarioEn) }}</p>
+        <div class="read">
+          <a {{ external(lead) }} class="cta">{{ tr('Leggi su ','Read on ') }}{{ lead.fonte }} {{ icon('out') }}</a>
+          <time datetime="{{ lead.data }}">{{ tr(lead.month,lead.monthEn) }}</time>
+        </div>
+      </div>
+      {% if lead.img %}<a {{ external(lead) }} aria-label="{{ lead.titolo }}" tabindex="-1">{{ picture(lead) }}</a>{% endif %}
+    </article>
+    <div class="section-title"><h2>{{ tr('Altri scritti','More writing') }}</h2>{{ more() }}</div>
+    <div class="others">
+      {% for a in recent %}{% if not loop.first %}
+      <article class="story">
+        {{ picture(a) }}
+        <div>{{ meta(a) }}
+          <h3><a {{ external(a) }}>{{ tr(a.titolo,a.titoloEn) }} {{ icon('out') }}</a></h3>
+          <p>{{ tr(a.text,a.sommarioEn) }}</p>
+        </div>
+      </article>
+      {% endif %}{% endfor %}
+    </div>
+  </div>

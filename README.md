@@ -2,9 +2,9 @@
 
 Sito personale di Luca Antonini, pubblicato su [www.nzetaq.it](https://www.nzetaq.it).
 
-È un sito statico generato con [Eleventy](https://www.11ty.dev/): i contenuti
-si scrivono in Markdown, la compilazione produce una pagina HTML unica, e
-GitHub Actions la pubblica su GitHub Pages a ogni push sul ramo `main`.
+Il sito è generato con [Eleventy](https://www.11ty.dev/) a partire da file
+Markdown. GitHub Actions pubblica la build su GitHub Pages a ogni push sul
+ramo `main`.
 
 ## Comandi
 
@@ -16,27 +16,55 @@ npm run build    # compila il sito in dist/
 
 La cartella `dist/` è generata: non va modificata a mano né versionata.
 
+## Aspetto del sito
+
+Home, Articoli e Tesi condividono il menu Stile. **Modello** è la scelta
+iniziale. **Manifesto** usa titoli espandibili. **Pulsar** propone in Home
+solo i tre titoli flottanti con le anteprime e permette di cambiare
+visualizzazione nell'archivio. Il browser ricorda stile, luce e lingua.
+In assenza di una scelta esplicita, Pulsar si apre in modalità notte.
+
+Le tre copertine si trovano in `src/_includes/editoriale/`. Per associare
+un articolo ai percorsi di lettura, inserire il nome del file senza
+estensione negli elenchi di `strumenti/edizione.mjs`. Le illustrazioni
+facoltative in `src/assets/img/copertine/` si chiamano `<slug>.webp`
+per Modello e `pulsar-<slug>.webp` per Pulsar.
+
+### Versione precedente
+
+Il tag [`sito-precedente-2026-12-21`](https://github.com/nzetaq/ilmiosito/tree/sito-precedente-2026-12-21)
+conserva i sorgenti, i contenuti e la configurazione del sito prima del
+restyling (commit `580521b`). Il file `.eleventyignore` esclude dalla pubblicazione
+`src/altro.njk`, poesie, mazzi, l'indice dell'oracolo e la pagina di
+conferma dei contatti. Anche la cartella di studio `nuovo-sito/` resta
+fuori dalla build.
+
+I segnalibri `#scritti`, `#mtg`, `#artificiosa` e `#contatti` aprono la
+Home. Il vecchio indirizzo della tesi rimanda a `/#tesi`. Le istruzioni
+sulle sezioni archiviate più avanti descrivono la versione precedente.
+
 ## Struttura
 
 ```
 src/
-├── index.njk                 pagina unica, con tutte le sezioni
+├── index.njk                 Home, Articoli e Tesi
+├── altro.njk                 archivio delle sezioni escluse dalla pubblicazione
 ├── 404.njk                   pagina di errore servita da GitHub Pages
 ├── robots.njk, sitemap.njk   file per i motori di ricerca
 ├── CNAME                     dominio personalizzato
 ├── _data/site.json           titolo, dominio, bio, voci di menu
 ├── _includes/layouts/        impalcatura HTML condivisa
 ├── assets/
-│   ├── css/style.css         foglio di stile unico
+│   ├── css/                  editoriale.css, manifesto.css, pulsar.css e fogli delle altre pagine
 │   ├── js/                   moduli ES: router, tema, lingua, filtri, citazioni, oracolo
 │   ├── font/                 Archivo e Space Grotesk, ospitati qui
 │   │                         (Cinzel e Source Sans 3 per i mazzi)
 │   └── img/                  illustrazioni e favicon
 └── content/                  i contenuti, un file Markdown per voce
     ├── articoli/
-    ├── scritti/
+    ├── scritti/              poesie conservate nel repository
     ├── tesi/
-    ├── mtg/                  i mazzi di Magic, una pagina HTML per mazzo
+    ├── mtg/                  mazzi di Magic conservati nel repository
     ├── giornale/             fuori dal sito: i testi restano, senza pagine
     └── appunti/              fuori dal sito: i testi restano, senza pagine
 
@@ -73,9 +101,8 @@ sommarioEn: "One or two lines summing it up."   # facoltativo
 Una o due righe che ne sintetizzano il contenuto.
 ```
 
-I pulsanti di filtro nascono dalle testate presenti: introdurre un
-nuovo `fonteId` aggiunge da sé il pulsante corrispondente, e non c'è
-nessun elenco di riviste scritto da qualche parte.
+Il menu «Testata» si compone automaticamente dalle testate presenti
+negli articoli. Un nuovo `fonteId` aggiunge la voce corrispondente.
 
 #### L'ordine, che non dipende dalla testata
 
@@ -92,30 +119,26 @@ Finché i numeri crescono col tempo — come è sempre stato qui — le due
 cose coincidono; dando a un pezzo vecchio un numero alto, la sua annata
 salirebbe in cima.
 
-**In home ci stanno tre schede**, e sono le tre col numero più alto
-fra tutti gli articoli. Le poesie e la tesi vengono dopo, e compaiono
-solo se gli articoli sono meno di tre. Anche qui la testata non conta
-nulla: contano solo i numeri.
+**In Home compaiono i tre articoli con il numero più alto**, qualunque
+sia la testata.
 
 #### Un articolo che abita qui
 
 `fonte`, `fonteId` e `url` sono facoltativi, e un articolo non deve
 essere uscito da nessuna parte per stare in questa cartella.
 
-Senza `fonte` la scheda non porta l'insegna di nessuno e la barra dei
-filtri non guadagna un pulsante vuoto: l'articolo si vede sotto
-«Tutti», e sparisce filtrando per una testata — che è la verità, non
-viene da nessuna di quelle.
+Senza `fonte` la scheda non riporta alcuna testata. L'articolo compare
+con «Tutte le testate» e sparisce quando si seleziona una singola testata.
 
 Senza `url` l'articolo è di casa e **ottiene una pagina propria**,
-`/articoli/<nome-del-file>/`, come una tesi.
+`/articoli/<nome-del-file>/`.
 Cambia allora il senso del corpo del file: per un articolo uscito
 altrove è il sommario, per questo è il testo — in elenco la scheda si
 riassume da sé, e il «Leggi →» porta qui invece che fuori. Entra anche
 nella mappa per i motori di ricerca, dove gli altri non stanno perché
 la loro casa è la rivista che li ha pubblicati.
 
-### Una poesia — `src/content/scritti/`
+### Una poesia — `src/content/scritti/` (archivio)
 
 ```markdown
 ---
@@ -208,7 +231,7 @@ Per questo il titolo è raggiungibile con `Tab` e la finestra si apre anche
 al fuoco da tastiera: chi non ha un puntatore da posare deve poter leggere
 lo stesso, e non toglie nulla al deterrente.
 
-### Un mazzo di Magic — `src/content/mtg/`
+### Un mazzo di Magic — `src/content/mtg/` (archivio)
 
 Ogni mazzo è una pagina HTML completa, fatta a parte — l'elenco delle
 carte, le immagini e i prezzi presi da Scryfall — e si pubblica così com'è
@@ -301,14 +324,14 @@ istante: "2026-08-09T01:20:00+02:00"
 Le date restano fra virgolette: sono stringhe, e vengono composte in
 italiano al momento della compilazione.
 
-## Aggiungere una sezione
+## Sezioni della versione precedente (archivio)
 
 Le sezioni non nascono da sole come i contenuti: vanno dichiarate in tre
 punti, che è bene tenere allineati.
 
 1. `src/_data/site.json` — una voce in `sezioni`, che genera il menu.
    Con accanto il suo `en`, se il nome si traduce: vedi *Le due lingue*.
-2. `src/index.njk` — il blocco `<section class="au-section" id="sec-…">`,
+2. `src/altro.njk` — il blocco `<section class="au-section" id="sec-…">`,
    con `data-en-etichetta` sul suo `aria-label`.
 3. `src/assets/css/style.css` — l'identificativo va aggiunto ai due
    elenchi di selettori che rispondono a `[data-sez]`: quello che rende
@@ -397,7 +420,7 @@ sito, sezione dopo sezione e pezzo dopo pezzo:
 ```
 https://www.nzetaq.it/?lingua=en
 https://www.nzetaq.it/?lingua=en#articoli
-https://www.nzetaq.it/tesi/grounding-and-truth-making/?lingua=en
+https://www.nzetaq.it/?lingua=en#tesi
 ```
 
 Per mandare il sito in inglese a qualcuno basta quindi: scegliere
@@ -685,7 +708,7 @@ comunque**: la repository privata protegge gli originali — quelli grandi,
 quelli scartati, quelli col luogo dentro — non le copie che finiscono in
 linea.
 
-## Contatti — `#contatti`
+## Contatti — `#contatti` (archivio)
 
 Un modulo che inoltra per posta, appoggiato a **FormSubmit**: gratuito, senza
 registrazione, e senza che questo sito debba avere un server.
@@ -811,7 +834,7 @@ elenco risultasse vuoto.
 - GitHub sospende i workflow pianificati nei repository fermi da sessanta
   giorni. Un commit qualsiasi li riattiva.
 
-## Intelligenza Artificiosa
+## Intelligenza Artificiosa (archivio)
 
 La sezione `I.A.` è un oracolo che non capisce la domanda. **Non c'è alcun
 modello linguistico**, né qui né altrove: nessuna chiave, nessun servizio

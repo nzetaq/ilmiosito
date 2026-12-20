@@ -7,7 +7,7 @@ import { sintesi } from '../../../strumenti/sintesi.mjs';
 export default {
   tags: 'tesi',
   tipoScheda: 'poesia',
-  layout: 'layouts/pezzo.njk',
+  layout: 'layouts/rinvio-tesi.njk',
   sezione: 'tesi',
   radice: '/',
   permalink: (data) => `/tesi/${data.page.fileSlug}/index.html`,

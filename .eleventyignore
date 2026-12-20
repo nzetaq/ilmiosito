@@ -1,0 +1,6 @@
+# La vecchia navigazione e le pagine collegate restano solo nel repository.
+src/altro.njk
+src/content/mtg/**
+src/content/scritti/**
+src/indice.njk
+src/grazie.njk

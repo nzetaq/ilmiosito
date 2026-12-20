@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { sintesi } from './strumenti/sintesi.mjs';
+import { creaEdizione } from './strumenti/edizione.mjs';
 
 const MESI = [
   'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno',
@@ -196,6 +197,7 @@ export default function (eleventyConfig) {
   // Le stesse date per chi legge il sito in inglese: vedi MESI_EN.
   eleventyConfig.addFilter('meseEn', (data) => scomponi(data, MESI_EN).mese);
   eleventyConfig.addFilter('dataEstesaEn', estesoEn);
+  eleventyConfig.addFilter('edizione', (voci, site) => creaEdizione(voci, site, esteso, estesoEn));
 
   /* Le prime righe di un testo, spogliate dei segni del Markdown.
      Serve al feed e alle descrizioni delle pagine singole; la

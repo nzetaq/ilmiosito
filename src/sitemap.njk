@@ -16,11 +16,6 @@ eleventyExcludeFromCollections: true
   <url>
     <loc>{{ site.url }}/</loc>
   </url>
-{%- for voce in collections.tesi %}
-  <url>
-    <loc>{{ site.url }}{{ voce.url }}</loc>
-  </url>
-{%- endfor %}
 {#- Gli articoli usciti altrove non compaiono: la loro casa è la
    rivista che li ha pubblicati, e indicarne due sarebbe chiedere a un
    motore di scegliere. Compaiono quelli usciti qui, che una casa sola
@@ -34,10 +29,5 @@ eleventyExcludeFromCollections: true
     {%- endif %}
   </url>
 {%- endif %}
-{%- endfor %}
-{%- for voce in collections.mazzi %}
-  <url>
-    <loc>{{ site.url }}{{ voce.url }}</loc>
-  </url>
 {%- endfor %}
 </urlset>

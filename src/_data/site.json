@@ -7,7 +7,7 @@
   "_nota_progetto": "Il nome del progetto, che sta in cima alla pagina al posto di un nome di persona: quello resta in fondo, nella riga della licenza, dov'è un fatto giuridico e non un'insegna. Sotto, `bio` dice di che cosa si tratta e chi lo scrive.",
   "progetto": "La Prassi o il Nulla",
   "bio": "La sostanza sociale - Luca Antonini",
-  "descrizione": "Scritti di filosofia di Luca Antonini: articoli su marxismo, linguaggio e intelligenza artificiale, poesie e tesi di laurea.",
+  "descrizione": "Articoli di Luca Antonini su marxismo, linguaggio e intelligenza artificiale e tesi di laurea in filosofia.",
   "_nota_en": "L'inglese dell'impalcatura, e solo di quella. I testi — articoli, poesie, tesi — restano nella lingua in cui sono stati scritti: tradurli sarebbe riscriverli. Qui c'è ciò che serve a muoversi nel sito, non ciò che il sito dice. Ogni voce sta accanto alla propria italiana, così le due non possono allontanarsi senza che si veda.",
   "en": {
     "motto": "Collect - Catalogue - Preserve",
@@ -65,6 +65,11 @@
     }
   ],
   "stili": [
+    { "id": "modello", "etichetta": "Modello" },
+    { "id": "manifesto", "etichetta": "Manifesto" },
+    { "id": "pulsar", "etichetta": "Pulsar" }
+  ],
+  "stiliArchivio": [
     {
       "id": "officina",
       "etichetta": "Officina",
