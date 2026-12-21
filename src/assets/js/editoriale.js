@@ -141,6 +141,54 @@ function labels(){
 function remember(key,value){
   try { localStorage.setItem(key,value) } catch {}
 }
+
+function animatePosters(){
+  const buttons=all('.poster-motion')
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+  let paused=reduce.matches
+  const visible=new Set()
+  // Lo stesso tempo per i tre disegni, anche quando si aprono in momenti diversi.
+  const animations=buttons.flatMap(button=>{
+    const sign=button.querySelector('.segno')
+    return [
+      sign.animate({transform:['rotate(0deg)','rotate(360deg)']},{duration:36000,iterations:Infinity}),
+      sign.animate({scale:['1','.94']},{duration:3000,easing:'ease-in-out',direction:'alternate',iterations:Infinity})
+    ]
+  })
+  function playback(){
+    const running=!paused && visible.size>0 && !document.hidden
+    for(const animation of animations) running ? animation.play() : animation.pause()
+  }
+  function labels(){
+    const label=paused ? tr('Riprendi le animazioni','Resume animations') : tr('Pausa animazioni','Pause animations')
+    for(const button of buttons){
+      button.classList.toggle('paused',paused)
+      button.setAttribute('aria-label',label)
+      button.title=label
+    }
+  }
+  function setPaused(value){
+    paused=value
+    labels()
+    playback()
+  }
+  const observer=new IntersectionObserver(entries=>{
+    for(const entry of entries){
+      if(entry.isIntersecting) visible.add(entry.target)
+      else visible.delete(entry.target)
+    }
+    playback()
+  })
+  for(const button of buttons){
+    button.onclick=()=>setPaused(!paused)
+    observer.observe(button)
+  }
+  document.addEventListener('visibilitychange',playback)
+  document.addEventListener('nzq:lingua',labels)
+  reduce.addEventListener('change',()=>setPaused(reduce.matches))
+  setPaused(paused)
+}
+
 $('#lang').onclick=()=>{
   const lang=tr('en','it')
   remember('au-lingua',lang)
@@ -222,6 +270,7 @@ $('#copy').onclick=async()=>{
   }
 }
 avviaLingua()
+animatePosters()
 design(root.dataset.stile)
 page()
 if(location.hostname==='www.nzetaq.it' || location.hostname==='nzetaq.github.io') avviaAnalisi()

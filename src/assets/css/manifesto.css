@@ -31,7 +31,13 @@ footer,#sec-articoli,#sec-tesi,.topics,.thesis-promo{margin-inline:4vw}
 .fold:after{transform:rotate(90deg)}
 [open] .fold:after{display:none}
 .espanso{display:grid;grid-template-columns:38% 1fr;align-items:center;gap:6%;padding:8px 4vw 42px}
-.segno{display:block;width:100%;max-width:340px;justify-self:center}
+.poster-motion{position:relative;display:block;width:100%;max-width:340px;justify-self:center;overflow:hidden}
+.poster-motion:hover{color:inherit}
+.segno{display:block;width:100%;transform-origin:center}
+.poster-motion span{position:absolute;top:0;right:0;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--panel-ink);color:var(--panel)}
+.poster-motion .icon{width:16px;height:16px}
+.poster-motion:not(:hover,:focus-visible,.paused) span,
+.poster-motion.paused .icon:first-child,.poster-motion:not(.paused) .icon:last-child{display:none}
 .espanso .review{font-size:1.25rem;margin:14px 0;line-height:1.3;font-family:var(--sans);font-weight:600}
 .espanso .meta,.espanso .meta strong,.espanso .meta time:before{color:inherit}
 .espanso p{max-width:52ch;margin:12px 0}
@@ -74,7 +80,8 @@ footer,#sec-articoli,#sec-tesi,.topics,.thesis-promo{margin-inline:4vw}
   .numero{font-size:.85rem}
   .fold{width:20px;height:20px}
   .espanso{display:block;padding:0 5vw 24px;overflow:auto}
-  .segno{width:29%;float:right;margin:0 0 12px 14px}
+  .poster-motion{width:29%;float:right;margin:0 0 12px 14px}
+  .poster-motion span{width:22px;height:22px}
   .espanso .review{font-size:1.05rem}
   .espanso p{font-size:.96rem}
   .topics{grid-template-columns:1fr}

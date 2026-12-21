@@ -8,16 +8,20 @@
       <span class="fold" aria-hidden="true"></span>
     </summary>
     <div class="espanso">
-      <svg viewBox="-150 -150 300 300" class="segno" aria-hidden="true" fill="currentColor">
-      {% if loop.first %}
-        {% for i in range(24) %}<path transform="rotate({{ i * 15 }})" d="M-19 -146 L12 -146 37 -31 30 -28 Z"/>{% endfor %}
-        <circle r="33"/>
-      {% elif loop.index == 2 %}
-        {% for i in range(11) %}<rect x="-130" y="-130" width="260" height="260" fill="none" stroke="currentColor" stroke-width="8" transform="rotate({{ i * 7 }}) scale({{ 1-i*0.085 }})"/>{% endfor %}
-      {% else %}
-        {% for i in range(12) %}<ellipse rx="140" ry="{{ 8+i*12 }}" fill="none" stroke="currentColor" stroke-width="5"/>{% endfor %}
-      {% endif %}
-      </svg>
+      <button type="button" class="poster-motion">
+        {# La diagonale del quadrato esterno, incluso il tratto, misura circa 379. #}
+        <svg viewBox="{{ '-192 -192 384 384' if loop.index == 2 else '-150 -150 300 300' }}" class="segno" aria-hidden="true" fill="currentColor">
+        {% if loop.first %}
+          {% for i in range(24) %}<path transform="rotate({{ i * 15 }})" d="M-19 -146 L12 -146 37 -31 30 -28 Z"/>{% endfor %}
+          <circle r="33"/>
+        {% elif loop.index == 2 %}
+          {% for i in range(11) %}<rect x="-130" y="-130" width="260" height="260" fill="none" stroke="currentColor" stroke-width="8" transform="rotate({{ i * 7 }}) scale({{ 1-i*0.085 }})"/>{% endfor %}
+        {% else %}
+          {% for i in range(12) %}<ellipse rx="140" ry="{{ 8+i*12 }}" fill="none" stroke="currentColor" stroke-width="5"/>{% endfor %}
+        {% endif %}
+        </svg>
+        <span aria-hidden="true">{{ icon('pause') }}{{ icon('play') }}</span>
+      </button>
       <div>
         {{ meta(a) }}
         {% if a.question %}<p class="review">{{ tr('Recensione','Review of') }} <i lang="en">{{ a.titolo | replace('Recensione ', '') }}</i></p>{% endif %}
