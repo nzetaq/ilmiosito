@@ -1,4 +1,9 @@
-;(() => {
+// Il modulo è già disponibile al cambio di stile. Attiva le interazioni
+// una sola volta, quando i titoli diventano visibili per la prima volta.
+let started = false
+export function avviaPulsar(){
+  if(started) return
+  started = true
   const stage = document.querySelector('.universe')
   const sky = stage.querySelector('.sky')
   const signals = [...stage.querySelectorAll('.signal')]
@@ -288,10 +293,18 @@
     if(visible)measure()
   }).observe(sky)
   setPaused(paused)
-})()
+  drawDiagrams()
+
+  // Al rientro con Pulsar già scelto, il cursore può essere sul titolo
+  // da prima che il browser abbia eseguito gli script della pagina.
+  if(!compact.matches && matchMedia('(hover: hover)').matches){
+    const hovered = signals.findIndex(button=>button.matches(':hover'))
+    if(hovered>=0) preview(hovered)
+  }
+}
 
 // Due illustrazioni vettoriali statiche per le pagine di consultazione.
-;(() => {
+function drawDiagrams(){
   const svgNS='http://www.w3.org/2000/svg'
   const pathData=[]
   for(let i=0;i<36;i++){
@@ -326,4 +339,4 @@
     planes.push('M600 '+(y-42)+' L'+(600+width)+' '+y+' L600 '+(y+42)+' L'+(600-width)+' '+y+'Z')
   }
   diagram('tesi',planes)
-})()
+}

@@ -1,5 +1,6 @@
 import { applicaLingua, avviaLingua } from './lingua.js'
 import { avviaAnalisi } from './analisi.js'
+import { avviaPulsar } from './pulsar.js'
 
 const root = document.documentElement
 const $ = s => document.querySelector(s)
@@ -175,8 +176,8 @@ function design(id){
     sheet.media=sheet.dataset.foglio===id?'all':'not all'
   }
   if(!explicitTheme) theme(id==='pulsar')
-  if(id==='pulsar') import('./pulsar.js')
   document.dispatchEvent(new CustomEvent('nzq:stile'))
+  if(id==='pulsar') avviaPulsar()
   labels()
 }
 function togglePicker(open){
