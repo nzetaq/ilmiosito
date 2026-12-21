@@ -9,6 +9,7 @@ export function avviaPulsar(){
   const signals = [...stage.querySelectorAll('.signal')]
   const panels = [...stage.querySelectorAll('.preview')]
   const motion = document.querySelector('#motion')
+  const eclissi = document.querySelector('.eclissi')
   const wave = document.querySelector('#article-motion')
   const thesis = document.querySelector('#thesis-motion')
   const diagrams = [wave,thesis]
@@ -188,6 +189,7 @@ export function avviaPulsar(){
   }
   function setPaused(value){
     paused=value
+    eclissi.classList.toggle('animato',!paused)
     stage.classList.toggle('paused',paused)
     for(const button of diagrams) button.classList.toggle('paused',paused)
     labelDiagrams()

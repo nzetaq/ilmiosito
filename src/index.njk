@@ -6,6 +6,7 @@ modulo: editoriale
 senzaPiede: true
 titoloPagina: La Prassi o il Nulla · Luca Antonini
 ---
+{% from "editoriale/marchi.njk" import eclissi, alba, raggi %}
 {% set edition = collections | edizione(site) %}
 {% set articles = edition.articles %}
 {% set topics = edition.topics %}
@@ -62,15 +63,15 @@ href="{{ a.url }}" target="_blank" rel="noopener"
 <a class="skip" href="#main">{{ tr('Vai ai contenuti','Skip to content') }}</a>
 <header>
   <a class="pulse-brand" href="#home">
-    <svg viewBox="-24 -24 48 48" aria-hidden="true">
-      {% for i in range(6) %}<ellipse rx="21" ry="9" transform="rotate({{ i*30 }})"/>{% endfor %}
-      <circle r="3" fill="currentColor"/>
-    </svg>
+    {{ eclissi() }}
     <span>{{ project() }}<small>{{ tr('La sostanza sociale','The Social Substance') }} · {{ site.nome }}</small></span>
   </a>
-  <a class="firma" href="#home">{{ project() }}</a>
+  <a class="firma" href="#home">{{ raggi() }}{{ project() }}</a>
   <p>{{ tr('La sostanza sociale','The Social Substance') }} · {{ site.nome }}</p>
-  <a class="brand" href="#home">{{ mark() }}<span>{{ site.nome }}</span></a>
+  <div class="brand">
+    <button id="alba-motion" type="button" aria-label="Pausa animazione del sole" disabled>{{ alba() }}</button>
+    <a href="#home">{{ site.nome }}</a>
+  </div>
   <nav>
     <a href="#home">Home</a>
     <a href="#articoli">{{ tr('Articoli','Articles') }}</a>

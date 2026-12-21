@@ -1,0 +1,99 @@
+{# I tre marchi sono presenti una sola volta nella testata. I riferimenti
+   alle maschere e ai gradienti sono distinti anche a stile nascosto. #}
+{% macro eclissi() -%}
+<svg class="marchio eclissi" viewBox="0 0 100 100" aria-hidden="true">
+  <defs>
+    <linearGradient id="eclissi-lama" gradientUnits="userSpaceOnUse" x1="30" y1="85" x2="77" y2="10">
+      <stop stop-color="var(--ciano)"/>
+      <stop offset=".46" stop-color="var(--azzurro)"/>
+      <stop offset=".79" stop-color="var(--lilla)"/>
+      <stop offset="1" stop-color="var(--rosa)"/>
+    </linearGradient>
+    <linearGradient id="eclissi-ferro" x1=".2" y1="0" x2=".95" y2=".9">
+      <stop stop-color="var(--ghiaccio)"/>
+      <stop offset=".48" stop-color="var(--ciano)"/>
+      <stop offset="1" stop-color="var(--azzurro)"/>
+    </linearGradient>
+    <mask id="eclissi-taglio">
+      <rect width="100" height="100" fill="white"/>
+      <path d="M80 59C70 81 44 85 24 66" stroke="black" stroke-width="21"/>
+    </mask>
+  </defs>
+  <g class="orbita">
+    <circle cx="50" cy="50" r="48" stroke="url(#eclissi-lama)" stroke-width="1.45" opacity=".52"/>
+    <path d="M2 50A48 48 0 0 1 50 2" stroke="url(#eclissi-ferro)" stroke-width="1.65"/>
+    <circle cx="50" cy="2" r="6.8" fill="var(--accent)" opacity=".22"/>
+    <path fill="var(--scintilla)" d="M50 -6Q51 1 58 2Q51 3 50 10Q49 3 42 2Q49 1 50 -6"/>
+    <circle cx="50" cy="2" r="2.6" fill="var(--scintilla)"/>
+  </g>
+  <g mask="url(#eclissi-taglio)">
+    <path fill="url(#eclissi-ferro)" d="M10 36L31 15H50L34 31L90 86L83 93L26 39L19 46Z"/>
+    <path d="M13 36L32 17H44" stroke="var(--scintilla)" stroke-width="1.5"/>
+  </g>
+  <path d="M25 59L37 71L14 94L6 86L23 69L20 66Z" fill="var(--ciano)"/>
+  <g stroke="url(#eclissi-lama)" stroke-linecap="round">
+    {% for filo in [
+      'M46 7C79 12 95 36 85 61C75 86 43 90 23 71',
+      'M46 7C77 14 90 37 80 59C70 81 44 85 24 66',
+      'M46 7C75 17 85 38 75 57C65 76 45 80 25 61'
+    ] %}
+    <path d="{{ filo }}" stroke-width="{{ 2.45 if loop.index == 2 else 3.4 }}"/>
+    <path d="{{ filo }}" pathLength="100" class="scia" stroke="var(--scintilla)" stroke-width="2.1"/>
+    {% endfor %}
+  </g>
+</svg>
+{%- endmacro %}
+
+{% macro alba() -%}
+{% set ferro = 'M6 35L27 14L46 12L45 16L32 30L86 81Q94 86 89 91Q85 95 80 89L25 37L16 46Z' %}
+{% set falce = 'M41 3C74 5 96 24 94 52C92 83 55 96 29 77L20 86Q19 94 10 95L4 89Q4 81 13 79L22 70L18 64L24 58C49 82 79 66 78 43Q77 16 41 3Z' %}
+<svg class="marchio alba" viewBox="0 0 100 100" aria-hidden="true">
+  <defs>
+    <mask id="alba-orizzonte">
+      <path fill="white" d="M0 -8H100V56H0Z"/>
+      <g stroke="black">
+        {% for y in [29,36,43,50] %}
+        <path d="M0 {{ y }}H100" stroke-width="{{ [1,1.7,2.4,3.1][loop.index0] }}"/>
+        {% endfor %}
+        <path d="{{ falce }}" stroke-width="5" fill="black"/>
+        <path d="{{ ferro }}" stroke-width="5" fill="black"/>
+      </g>
+    </mask>
+    <mask id="alba-intaglio">
+      <rect width="100" height="100" fill="white"/>
+      <path fill="black" stroke="black" stroke-width="5.5" d="{{ falce }}"/>
+    </mask>
+  </defs>
+  <g mask="url(#alba-orizzonte)">
+    <circle cx="48" cy="43" r="38" fill="var(--accent)"/>
+  </g>
+  <g fill="var(--ink)">
+    <path mask="url(#alba-intaglio)" d="{{ ferro }}"/>
+    <path d="{{ falce }}"/>
+  </g>
+</svg>
+{%- endmacro %}
+
+{% macro raggi() -%}
+{% set disco = 'M46 3A42 42 0 1 1 16.3 74.7L27.6 63.4C60 85 98 32 46 3Z' %}
+<svg class="marchio raggi" viewBox="0 0 100 100" aria-hidden="true">
+  <defs>
+    <mask id="raggi-lama">
+      <path d="{{ disco }}" fill="white"/>
+      <g class="raggiera" fill="black">
+        {% for i in range(24) %}<path transform="rotate({{ i * 15 }} 46 45)" d="M37 -6H44L53 42Z"/>{% endfor %}
+      </g>
+    </mask>
+    <mask id="raggi-manico">
+      <rect width="100" height="100" fill="white"/>
+      <path d="{{ disco }}" fill="black" stroke="black" stroke-width="7"/>
+      <rect width="63" height="43" fill="white"/>
+    </mask>
+  </defs>
+  <path mask="url(#raggi-manico)" d="M4 35L29 10H54L35 29L94 84L84 95L25 39L17 47Z" fill="#f9f6ec"/>
+  <g fill="var(--arancio)">
+    <path d="M27.6 63.4L39 74.8L17 96.8L5.6 85.4Z"/>
+    <path d="{{ disco }}" mask="url(#raggi-lama)"/>
+  </g>
+</svg>
+{%- endmacro %}

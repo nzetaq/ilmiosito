@@ -28,6 +28,12 @@ a:hover,button:hover,summary:hover,.mark,nav [aria-current],.label,.meta strong{
 .skip:focus{top:1rem}
 .icon{width:1.26em;height:1.26em;stroke:currentColor;fill:none;stroke-width:1.65;vertical-align:middle;flex:none}
 .mark{width:34px;height:30px}
+.marchio{display:block;flex:none;overflow:visible;fill:none}
+/* I marchi restano fermi finché il relativo controllo non avvia il movimento. */
+header .marchio:not(.animato) *{animation-play-state:paused}
+.alba{width:38px;height:38px}
+.alba circle{animation:sorgere 8.4s ease-in-out infinite}
+@keyframes sorgere{0%,100%{transform:translateY(7px)}50%{transform:translateY(-3px)}}
 header,nav,.actions,.brand,footer,footer a,.section-title,.meta,.read,.cta,.more,
 .page-head,.result-head,.field,.filters button,.topics a{display:flex;align-items:center}
 header{height:74px;border-bottom:1px solid var(--ink);justify-content:space-between;position:relative}
@@ -158,7 +164,7 @@ dialog .result-head{border:0}
   .actions{gap:2px}
   .actions button{min-width:34px}
   .brand{font-size:1rem;gap:6px}
-  .mark{width:27px}
+  .alba{width:30px;height:30px}
   .mast{padding:25px 0 12px}
   .mast h1{font-size:11.2vw}
   :root:lang(en) .mast h1{font-size:9.55vw}
@@ -193,7 +199,8 @@ dialog .result-head{border:0}
   dialog h2{font-size:1.6rem}
 }
 @media(max-width:370px){
-  .brand span{font-size:.87rem}
+  .brand{font-size:.87rem}
+  .alba{width:26px;height:26px}
   .actions button{min-width:30px}
   .actions .icon{width:17px}
   .read{gap:10px}

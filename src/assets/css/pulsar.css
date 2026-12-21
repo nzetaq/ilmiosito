@@ -16,7 +16,21 @@ body:before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;bac
 h1,h2,h3,.thesis-promo span[lang],#matches a{font-family:var(--display)}
 header{height:var(--head);border-bottom-color:var(--edge)}
 .pulse-brand{display:flex;align-items:center;gap:14px;font:600 1.36rem/1.15 var(--display);letter-spacing:-.05em}
-.pulse-brand>svg{width:45px;height:45px;stroke:currentColor;fill:none;stroke-width:1.55;color:var(--accent)}
+.eclissi{
+  width:45px;height:45px;
+  --ciano:#008d9f;--azzurro:#224dbc;--lilla:#6823c3;--rosa:#ae0a95;
+  --ghiaccio:#005077;--scintilla:#002576
+}
+.night .eclissi{
+  --ciano:#34ffe1;--azzurro:#90caff;--lilla:#ce8bff;--rosa:#ffa9ff;
+  --ghiaccio:#c5ffff;--scintilla:#f2ffff
+}
+.eclissi .orbita{transform-origin:50px 50px;animation:passaggio 8.4s linear infinite}
+@keyframes passaggio{from{transform:rotate(-42deg)}to{transform:rotate(318deg)}}
+.eclissi .scia{stroke-dasharray:12 88;animation:flusso 4.2s linear infinite}
+.eclissi .scia:nth-child(4){animation-delay:-.15s}
+.eclissi .scia:nth-child(6){animation-delay:-.3s}
+@keyframes flusso{to{stroke-dashoffset:-100}}
 .pulse-brand i{font-style:normal}
 .pulse-brand small{display:block;color:var(--muted);font:400 .78rem/1.2 var(--sans);letter-spacing:.015em;margin-top:5px}
 nav{height:100%;font-family:var(--display);font-weight:500;gap:clamp(22px,3vw,54px)}
@@ -159,7 +173,7 @@ footer>span{font:400 .75rem var(--mono)}
 }
 @media(max-width:900px){
   .pulse-brand{font-size:1.15rem;gap:10px}
-  .pulse-brand>svg{width:36px;height:36px}
+  .eclissi{width:36px;height:36px}
   .actions{gap:4px}
   .headline{font-size:1.47rem}
   .satellite:first-of-type{width:37%;top:6%}
@@ -184,7 +198,7 @@ footer>span{font:400 .75rem var(--mono)}
 @media(max-width:720px){
   :root{--head:108px}
   .pulse-brand{font-size:1.05rem;gap:6px}
-  .pulse-brand>svg{width:30px}
+  .eclissi{width:30px;height:30px}
   .pulse-brand small{font-size:.66rem}
   .actions{gap:0}
   .actions button{width:36px}
@@ -228,7 +242,6 @@ footer>span{font:400 .75rem var(--mono)}
   .abstract p{font-size:.88em}
 }
 @media(max-width:370px){
-  .pulse-brand>svg{display:none}
   .pulse-brand{font-size:.94rem}
   .actions button{width:32px}
   .headline{font-size:1.17rem}
@@ -244,6 +257,12 @@ footer>span{font:400 .75rem var(--mono)}
   #style span,#style:after{display:none}
 }
 @media(max-width:420px){
-  header .pulse-brand>svg{display:none}
+  .pulse-brand{max-width:calc(100% - 124px)}
+  .pulse-brand small{text-wrap:balance;line-height:1.12;margin-top:3px}
+  .eclissi{width:28px;height:28px}
   .actions button,#style{min-width:30px;width:30px}
+}
+@media(max-width:345px){
+  .pulse-brand{font-size:.84rem}
+  .eclissi{width:25px;height:25px}
 }

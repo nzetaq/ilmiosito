@@ -142,8 +142,31 @@ function remember(key,value){
   try { localStorage.setItem(key,value) } catch {}
 }
 
+function animateSun(){
+  const button=$('#alba-motion')
+  const sun=$('.alba')
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)')
+  function label(){
+    const text=sun.classList.contains('animato')
+      ? tr('Pausa animazione del sole','Pause sun animation')
+      : tr('Riprendi animazione del sole','Resume sun animation')
+    button.title=text
+    button.setAttribute('aria-label',text)
+  }
+  function play(running){
+    sun.classList.toggle('animato',running)
+    label()
+  }
+  button.onclick=()=>play(!sun.classList.contains('animato'))
+  button.disabled=false
+  document.addEventListener('nzq:lingua',label)
+  reduce.addEventListener('change',()=>play(!reduce.matches))
+  play(!reduce.matches)
+}
+
 function animatePosters(){
   const buttons=all('.poster-motion')
+  const raggi=$('.raggi')
   const reduce=matchMedia('(prefers-reduced-motion: reduce)')
   let paused=reduce.matches
   const visible=new Set()
@@ -169,6 +192,7 @@ function animatePosters(){
   }
   function setPaused(value){
     paused=value
+    raggi.classList.toggle('animato',!paused)
     labels()
     playback()
   }
@@ -270,6 +294,7 @@ $('#copy').onclick=async()=>{
   }
 }
 avviaLingua()
+animateSun()
 animatePosters()
 design(root.dataset.stile)
 page()
