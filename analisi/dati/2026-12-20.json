@@ -1,0 +1,57 @@
+{
+  "giorno": "2026-12-20",
+  "visite": 1,
+  "eventi": 0,
+  "pagine": [
+    {
+      "nome": "/ · home",
+      "titolo": "Luca Antonini — Home",
+      "visite": 1,
+      "unici": 0
+    }
+  ],
+  "paesi": [
+    {
+      "nome": "France",
+      "titolo": "",
+      "visite": 1,
+      "unici": 0
+    },
+    {
+      "nome": "Italy",
+      "titolo": "",
+      "visite": 1,
+      "unici": 0
+    }
+  ],
+  "provenienze": [
+    {
+      "nome": "127.0.0.1:3000",
+      "titolo": "",
+      "visite": 1,
+      "unici": 0
+    }
+  ],
+  "browser": [
+    {
+      "nome": "Chrome",
+      "titolo": "",
+      "visite": 2,
+      "unici": 0
+    }
+  ],
+  "sistemi": [
+    {
+      "nome": "Linux",
+      "titolo": "",
+      "visite": 1,
+      "unici": 0
+    },
+    {
+      "nome": "macOS",
+      "titolo": "",
+      "visite": 1,
+      "unici": 0
+    }
+  ]
+}
