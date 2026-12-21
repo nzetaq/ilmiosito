@@ -9,6 +9,11 @@ export function avviaPulsar(){
   const signals = [...stage.querySelectorAll('.signal')]
   const panels = [...stage.querySelectorAll('.preview')]
   const motion = document.querySelector('#motion')
+  const wave = document.querySelector('#article-motion')
+  const thesis = document.querySelector('#thesis-motion')
+  const diagrams = [wave,thesis]
+  const lines = [...wave.querySelectorAll('.wave path')]
+  const planes = [...thesis.querySelectorAll('.planes path')]
   const compact = matchMedia('(max-width: 720px)')
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
   const canvas = document.querySelector('#pulsar')
@@ -144,7 +149,7 @@ export function avviaPulsar(){
   const {sin,cos} = Math
   const stars=Array.from({length:470},()=>[Math.random(),Math.random(),Math.random()])
   const cursor={x:0,y:0,dx:0,dy:0}
-  let width=0,height=0,frame=0,last=0,t=0,visible=false,paused=reduce.matches
+  let width=0,height=0,frame=0,last=0,t=0,visible=null,paused=reduce.matches
   let night, spectrum, glow
   const slices=220
   const ring=Array.from({length:slices+1},(_,i)=>{
@@ -174,9 +179,18 @@ export function avviaPulsar(){
     glow.addColorStop(1,'#5641ff00')
     requestFrame()
   }
+  function labelDiagrams(){
+    const label=motion.children[paused?1:0].textContent.trim()
+    for(const button of diagrams){
+      button.title=label
+      button.setAttribute('aria-label',label)
+    }
+  }
   function setPaused(value){
     paused=value
     stage.classList.toggle('paused',paused)
+    for(const button of diagrams) button.classList.toggle('paused',paused)
+    labelDiagrams()
     requestFrame()
   }
   function requestFrame(){
@@ -184,7 +198,7 @@ export function avviaPulsar(){
   }
   function draw(now){
     frame=0
-    if(!visible || !width) return
+    if(!visible || document.hidden) return
     const dt=Math.min(64,now-last)
     if(!paused && dt<30){requestFrame();return}
     last=now
@@ -193,6 +207,12 @@ export function avviaPulsar(){
       cursor.x+=(cursor.dx-cursor.x)*.075
       cursor.y+=(cursor.dy-cursor.y)*.075
     }
+    if(visible===wave) drawWave(lines,t,cursor)
+    else if(visible===thesis) drawPlanes(planes,t,cursor)
+    else if(width) drawSky()
+    if(!paused)requestFrame()
+  }
+  function drawSky(){
     ctx.clearRect(0,0,width,height)
     ctx.save()
     ctx.fillStyle=night?'#c3e9ff':'#245387'
@@ -270,16 +290,18 @@ export function avviaPulsar(){
       }
     }
     ctx.restore()
-    if(!paused)requestFrame()
   }
-  sky.addEventListener('pointermove',e=>{
-    if(e.pointerType==='touch')return
-    const box=sky.getBoundingClientRect()
-    cursor.dx=(e.clientX-box.left)*2/box.width-1
-    cursor.dy=(e.clientY-box.top)*2/box.height-1
-  })
-  sky.addEventListener('pointerleave',()=>{cursor.dx=cursor.dy=0})
-  motion.onclick=()=>setPaused(!paused)
+  for(const area of [sky,...diagrams]){
+    area.addEventListener('pointermove',e=>{
+      if(e.pointerType==='touch')return
+      const box=area.getBoundingClientRect()
+      cursor.dx=(e.clientX-box.left)*2/box.width-1
+      cursor.dy=(e.clientY-box.top)*2/box.height-1
+    })
+    area.addEventListener('pointerleave',()=>{cursor.dx=cursor.dy=0})
+  }
+  for(const button of [motion,...diagrams]) button.onclick=()=>setPaused(!paused)
+  document.querySelector('#lang').addEventListener('click',labelDiagrams)
   reduce.addEventListener('change',()=>setPaused(reduce.matches))
   document.querySelector('#mode').addEventListener('click',colors)
   document.addEventListener('nzq:stile',()=>{
@@ -288,12 +310,21 @@ export function avviaPulsar(){
   })
   document.addEventListener('visibilitychange',requestFrame)
   new ResizeObserver(measure).observe(canvas)
-  new IntersectionObserver(([entry])=>{
-    visible=entry.isIntersecting
-    if(visible)measure()
-  }).observe(sky)
+  // Le tre sezioni condividono il tempo e disegnano solo la grafica in vista.
+  const observer=new IntersectionObserver(entries=>{
+    for(const entry of entries){
+      if(entry.isIntersecting)visible=entry.target
+      else if(visible===entry.target)visible=null
+    }
+    if(visible===sky)measure()
+    else requestFrame()
+  })
   setPaused(paused)
-  drawDiagrams()
+  observer.observe(sky)
+  for(const button of diagrams){
+    button.hidden=false
+    observer.observe(button)
+  }
 
   // Al rientro con Pulsar già scelto, il cursore può essere sul titolo
   // da prima che il browser abbia eseguito gli script della pagina.
@@ -303,40 +334,41 @@ export function avviaPulsar(){
   }
 }
 
-// Due illustrazioni vettoriali statiche per le pagine di consultazione.
-function drawDiagrams(){
-  const svgNS='http://www.w3.org/2000/svg'
-  const pathData=[]
-  for(let i=0;i<36;i++){
-    const shift=i/35
-    let d=''
-    for(let x=0;x<=900;x+=4){
-      const u=x/900
-      const amp=Math.sin(Math.PI*u)**2
-      const y=95+amp*(32*Math.sin(13*u+shift*5)+40*Math.cos(21*u-3*shift)+18*shift)
-      d+=(x?'L':'M')+x+' '+y.toFixed(2)
+// Due onde a velocità diverse. L'ampiezza si annulla alle estremità.
+const samples=Array.from({length:99},(_,i)=>{
+  const u=(i+1)/100
+  return {x:(i+1)*9,u,amp:Math.sin(Math.PI*u)**2}
+})
+function drawWave(lines,t,cursor){
+  const phaseA=-.74*t-.66*cursor.x+.52*cursor.y
+  const phaseB=-1.05*t-cursor.x-.48*cursor.y
+  lines.forEach((path,i)=>{
+    const shift=i/(lines.length-1)
+    const a=phaseA+5*shift, b=phaseB-3*shift
+    let d='M0 95'
+    for(const {x,u,amp} of samples){
+      const y=95+amp*(32*Math.sin(13*u+a)+40*Math.cos(21*u+b)+18*shift)
+      d+='L'+x+' '+y.toFixed(2)
     }
-    pathData.push(d)
-  }
-  function diagram(section,paths){
-    const svg=document.createElementNS(svgNS,'svg')
-    svg.setAttribute('viewBox','0 0 900 190')
-    svg.setAttribute('data-design','pulsar')
-    svg.setAttribute('aria-hidden','true')
-    paths.forEach((d,i)=>{
-      const p=document.createElementNS(svgNS,'path')
-      p.setAttribute('d',d)
-      p.setAttribute('stroke',i<paths.length/2?'var(--accent)':'var(--violet)')
-      svg.append(p)
-    })
-    document.querySelector('#sec-'+section+' .page-head').append(svg)
-  }
-  diagram('articoli',pathData)
-  const planes=[]
-  for(let i=0;i<26;i++){
-    const y=49+i*3.65
-    const width=165+75*Math.cos(i*.25)
-    planes.push('M600 '+(y-42)+' L'+(600+width)+' '+y+' L600 '+(y+42)+' L'+(600-width)+' '+y+'Z')
-  }
-  diagram('tesi',planes)
+    path.setAttribute('d',d+'L900 95')
+  })
+}
+
+// Rotazione dei rombi attorno all'asse verticale. La torsione cambia
+// con la quota di ciascun piano e la vista si inclina con il puntatore.
+function drawPlanes(planes,t,cursor){
+  const turn=.35*Math.sin(.54*t)+.18*cursor.x
+  const twist=.26*Math.sin(.82*t)
+  const tilt=(42+2.5*Math.sin(.61*t)-3.2*cursor.y)/180
+  const phase=.42*Math.sin(.7*t)
+  planes.forEach((path,i)=>{
+    const level=2*i/(planes.length-1)-1
+    const y=95+45.5*level
+    const width=165-75*Math.cos(Math.PI*level+phase)
+    const angle=turn+twist*level
+    const c=Math.cos(angle),s=Math.sin(angle)
+    const dx=width*c,dy=width*s*tilt
+    const zx=180*s,zy=180*c*tilt
+    path.setAttribute('d',`M${600+zx} ${y-zy} L${600+dx} ${y+dy} L${600-zx} ${y+zy} L${600-dx} ${y-dy}Z`)
+  })
 }

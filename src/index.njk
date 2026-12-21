@@ -38,6 +38,14 @@ href="{{ a.url }}" target="_blank" rel="noopener"
 {% macro more() -%}
 <a class="more" href="#articoli">{{ tr('Tutti gli articoli','All articles') }} {{ icon('arrow') }}</a>
 {%- endmacro %}
+{% macro diagram(id,shape,count) -%}
+<button id="{{ id }}" class="page-motion" type="button" data-design="pulsar" hidden>
+  <svg class="{{ shape }}" viewBox="0 0 900 190" aria-hidden="true">
+    {% for i in range(count) %}<path stroke="{{ 'var(--accent)' if i < count / 2 else 'var(--violet)' }}"/>{% endfor %}
+  </svg>
+  <span aria-hidden="true">{{ icon('pause') }}{{ icon('play') }}</span>
+</button>
+{%- endmacro %}
 {% macro topiclist() %}
 <div class="topics">
   <h2 class="label">{{ tr('Percorsi di lettura','Reading paths') }}</h2>
@@ -94,7 +102,11 @@ href="{{ a.url }}" target="_blank" rel="noopener"
   <a href="#tesi" class="thesis-promo"><span class="label">{{ tr(thesis.tipo,thesis.tipoEn) }}</span><span lang="en">{{ thesis.titolo }}</span>{{ icon('arrow') }}</a>
 </section>
 <section id="sec-articoli" hidden>
-  <div class="page-head"><h1>{{ tr('Articoli','Articles') }}</h1><a href="#home">{{ project() }}</a></div>
+  <div class="page-head">
+    <h1>{{ tr('Articoli','Articles') }}</h1>
+    <a href="#home">{{ project() }}</a>
+    {{ diagram('article-motion','wave',36) }}
+  </div>
   <div class="catalog">
     <aside>
       <label class="field">{{ icon('search') }}<input type="search" id="query" placeholder="Cerca negli articoli" aria-label="Cerca negli articoli"></label>
@@ -135,7 +147,11 @@ href="{{ a.url }}" target="_blank" rel="noopener"
 </section>
 <section id="sec-tesi" hidden>
   <div class="reading-bar" aria-hidden="true"></div>
-  <div class="page-head"><h1>{{ tr('Tesi','Thesis') }}</h1><a href="#home">{{ project() }}</a></div>
+  <div class="page-head">
+    <h1>{{ tr('Tesi','Thesis') }}</h1>
+    <a href="#home">{{ project() }}</a>
+    {{ diagram('thesis-motion','planes',26) }}
+  </div>
   <div class="paper">
     <div class="paper-info">
       <div class="label">{{ tr(thesis.tipo,thesis.tipoEn) }}</div>

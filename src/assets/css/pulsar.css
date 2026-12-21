@@ -85,11 +85,17 @@ dialog::backdrop{background:#010413b0;backdrop-filter:blur(6px)}
 .topics sup,.topics svg,.thesis-promo svg{color:var(--accent)}
 footer .mark{display:none}
 footer>span{font:400 .75rem var(--mono)}
-/* Articoli */
+/* Intestazioni di Articoli e Tesi */
 .page-head{border-color:var(--edge);position:relative;min-height:clamp(130px,13vw,200px);padding:24px 0}
 .page-head h1{font-size:clamp(3.2rem,6.2vw,6.5rem);font-weight:500;letter-spacing:-.07em}
 .page-head a{display:none}
-.page-head svg{width:63%;height:100%;position:absolute;right:0;top:0;fill:none;stroke-width:1;opacity:.76;filter:drop-shadow(0 0 10px var(--glow))}
+.page-motion{width:63%;height:100%;position:absolute;right:0;top:0}
+.page-motion>svg{display:block;width:100%;height:100%;fill:none;stroke-width:1;opacity:.76;filter:drop-shadow(0 0 10px var(--glow))}
+.page-motion span{position:absolute;right:0;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:32px;height:32px;background:var(--panel);border:1px solid var(--edge);border-radius:50%;color:var(--accent)}
+.page-motion:not(:hover,:focus-visible,.paused) span,
+.page-motion.paused .icon:first-child,.page-motion:not(.paused) .icon:last-child{display:none}
+.page-motion .icon{width:16px;height:16px}
+/* Articoli */
 .catalog{grid-template-columns:clamp(245px,23%,340px) minmax(0,1fr);gap:6%}
 .catalog aside{
   background:linear-gradient(125deg,var(--soft),transparent);
@@ -206,7 +212,7 @@ footer>span{font:400 .75rem var(--mono)}
   .topics a{padding:8px 0}
   .page-head{min-height:108px}
   .page-head h1{font-size:2.6rem}
-  .page-head svg{width:53%}
+  .page-motion{width:53%}
   .catalog aside{display:block}
   .filters{gap:4px 12px;margin:12px 0}
   .filters button{font-size:.9rem}
