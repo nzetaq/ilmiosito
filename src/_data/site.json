@@ -65,9 +65,9 @@
     }
   ],
   "stili": [
+    { "id": "pulsar", "etichetta": "Pulsar" },
     { "id": "modello", "etichetta": "Modello" },
-    { "id": "manifesto", "etichetta": "Manifesto" },
-    { "id": "pulsar", "etichetta": "Pulsar" }
+    { "id": "manifesto", "etichetta": "Manifesto" }
   ],
   "stiliArchivio": [
     {

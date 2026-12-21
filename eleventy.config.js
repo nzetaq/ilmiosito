@@ -3,6 +3,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { sintesi } from './strumenti/sintesi.mjs';
 import { creaEdizione } from './strumenti/edizione.mjs';
+import { generaIcone } from './strumenti/icone.mjs';
 
 const MESI = [
   'Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno',
@@ -184,8 +185,9 @@ export default function (eleventyConfig) {
 
   // Gli `import` dentro i file pubblicati vanno firmati dopo che la
   // copia diretta li ha messi al loro posto — prima non esistono.
-  eleventyConfig.on('eleventy.after', ({ dir }) => {
+  eleventyConfig.on('eleventy.after', async ({ dir }) => {
     firmaGliImport(join(dir.output, 'assets', 'js'), improntaModuli());
+    await generaIcone(dir.output);
   });
 
   // ── Filtri per le date ──

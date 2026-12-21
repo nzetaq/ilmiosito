@@ -18,11 +18,15 @@ La cartella `dist/` è generata: non va modificata a mano né versionata.
 
 ## Aspetto del sito
 
-Home, Articoli e Tesi condividono il menu Stile. **Modello** è la scelta
-iniziale. **Manifesto** usa titoli espandibili. **Pulsar** propone in Home
-solo i tre titoli flottanti con le anteprime e permette di cambiare
-visualizzazione nell'archivio. Il browser ricorda stile, luce e lingua.
-In assenza di una scelta esplicita, Pulsar si apre in modalità notte.
+Il sito si apre sempre sulla **Home**. Lo stile iniziale è **Pulsar**
+in modalità notte, con tre titoli flottanti e le anteprime degli articoli.
+Il menu Stile permette di scegliere anche **Modello** e **Manifesto**.
+Il browser ricorda le preferenze esplicite per stile, luce e lingua.
+
+Lo stile iniziale è la prima voce di `stili` in `src/_data/site.json`.
+L'icona delle schede è `src/assets/img/favicon.svg`. Alla compilazione
+`strumenti/icone.mjs` ne ricava `favicon.ico` e le versioni PNG per
+telefoni e anteprime dei link.
 
 Le tre copertine si trovano in `src/_includes/editoriale/`. Per associare
 un articolo ai percorsi di lettura, inserire il nome del file senza
@@ -40,7 +44,7 @@ conferma dei contatti. Anche la cartella di studio `nuovo-sito/` resta
 fuori dalla build.
 
 I segnalibri `#scritti`, `#mtg`, `#artificiosa` e `#contatti` aprono la
-Home. Il vecchio indirizzo della tesi rimanda a `/#tesi`. Le istruzioni
+Home, come il vecchio indirizzo della tesi. Le istruzioni
 sulle sezioni archiviate più avanti descrivono la versione precedente.
 
 ## Struttura
@@ -423,10 +427,9 @@ https://www.nzetaq.it/?lingua=en#articoli
 https://www.nzetaq.it/?lingua=en#tesi
 ```
 
-Per mandare il sito in inglese a qualcuno basta quindi: scegliere
-English, andare dove lo si vuole mandare, copiare l'indirizzo dalla
-barra. Chi lo apre vede quel che si è visto, anche se il suo browser
-chiederebbe l'italiano.
+Per mandare il sito in inglese basta scegliere English e copiare
+l'indirizzo dalla barra. Chi lo apre vede la Home in inglese, anche
+se l'indirizzo copiato contiene il nome di un'altra sezione.
 
 Si scrive solo quando la lingua è una scelta. La supposizione che il
 sito ricava dal browser resta fuori dall'indirizzo: non l'ha chiesta
@@ -986,9 +989,9 @@ Due limiti da conoscere:
 
 ## Note tecniche
 
-- **Navigazione**: le sezioni sono indirizzi veri (`/#articoli`), quindi
-  ricaricare la pagina non riporta alla home e i tasti avanti/indietro
-  del browser funzionano.
+- **Navigazione**. Ogni apertura o ricarica parte dalla Home. Durante
+  la visita gli indirizzi `#articoli` e `#tesi` consentono di usare
+  i tasti Avanti e Indietro del browser.
 - **Quanto è grande**: i due pulsanti `SCALA` regolano l'intera veste, dal
   100% (il disegno originale) al 300%, a passi del 5%. Serve a due cose insieme: riempire uno
   schermo grande — un 34 pollici resta al 32% della sua larghezza a scala

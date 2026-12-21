@@ -139,21 +139,16 @@
         }
       } catch (e) {}
 
-      // La sezione da mostrare è scritta nell'indirizzo. Va letta qui,
-      // prima che il corpo della pagina sia disegnato: il router più
-      // avanti si limiterà a subentrare.
-      //
-      // `rinominate` traduce gli identificativi di ieri in quelli di
-      // oggi: un indirizzo già mandato a qualcuno, o messo fra i
-      // segnalibri, deve continuare a portare dove portava. La barra
-      // dell'indirizzo si aggiorna senza aggiungere un passo alla
-      // cronologia, così il tasto indietro non rimbalza fra le due
-      // forme dello stesso posto.
       {% if editoriale %}
-      var valide = ['home', 'articoli', 'tesi'];
+      // Solo all'apertura. I cambi di sezione successivi usano la
+      // cronologia della scheda e mantengono i parametri della lingua.
+      radice.dataset.sez = radice.dataset.page = 'home';
+      if (location.hash) {
+        history.replaceState(history.state, '', location.pathname + location.search);
+      }
+      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
       {% else %}
       var valide = [{% for s in site.sezioni %}'{{ s.id }}'{% if not loop.last %}, {% endif %}{% endfor %}];
-      {% endif %}
       var rinominate = { {% for s in site.sezioni %}{% if s.era %}'{{ s.era }}': '{{ s.id }}'{% if not loop.last %}, {% endif %}{% endif %}{% endfor %} };
       var sezione = '{{ "scritti" if archivio else "home" }}';
       try {
@@ -165,8 +160,6 @@
         if (valide.indexOf(id) !== -1) sezione = id;
       } catch (e) {}
       radice.setAttribute('data-sez', sezione);
-      {% if editoriale %}
-      radice.dataset.page = sezione;
       {% endif %}
     })();
 {%- endset -%}
@@ -242,7 +235,8 @@
 {%- set stileSenzaJs -%}
     {% if editoriale %}
       :root main section[hidden] { display: block !important; }
-      .actions, nav, .catalog aside, .result-head, #copy, .topics { display: none !important; }
+      .actions, nav, .catalog aside, .result-head, #copy, .topics,
+      .signal, .sky-foot, .sky-head .more { display: none !important; }
     {% else %}
       /* Il selettore è volutamente più specifico di quello del foglio
          principale: così queste regole vincono per specificità e non
@@ -259,7 +253,7 @@
     {% endif %}
 {%- endset -%}
 <!DOCTYPE html>
-<html lang="{{ site.lingua }}"{% if editoriale %} data-stile="modello"{% endif %}>
+<html lang="{{ site.lingua }}"{% if editoriale %} data-stile="{{ stili[0].id }}"{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -321,6 +315,9 @@
   <meta property="og:description" content="{{ descrizione or site.descrizione }}">
   <meta property="og:url" content="{{ site.url }}{{ page.url }}">
   <meta property="og:locale" content="it_IT">
+  {% set icona = 'src/assets/img/favicon.svg' | versione %}
+  <meta property="og:image" content="{{ site.url }}/assets/img/pulsar-512.png?v={{ icona }}">
+  <meta property="og:image:alt" content="{{ site.progetto }}">
   <meta name="twitter:card" content="summary">
 
   {#- I due disegni del puntatore, chiesti in anticipo.
@@ -360,8 +357,11 @@
      non saprebbero quale annunciare: una sola, che lo script qui sotto
      mette in accordo col tema scelto. Deve stare prima di quello
      script, che la cerca per nome. -#}
-  <meta name="theme-color" id="au-colore-barra" content="#151d33">
-  <link rel="icon" href="{{ base }}assets/img/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" id="au-colore-barra" content="#050912">
+  <link rel="icon" href="{{ base }}favicon.ico?v={{ icona }}" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="{{ base }}assets/img/pulsar-192.png?v={{ icona }}" sizes="192x192" type="image/png">
+  <link rel="icon" href="{{ base }}assets/img/favicon.svg?v={{ icona }}" sizes="any" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ base }}apple-touch-icon.png?v={{ icona }}" sizes="180x180">
 
   {%- if site.analisi.goatcounter %}
   {#- Codice del sito su GoatCounter. Finché resta vuoto in site.json,
@@ -377,7 +377,7 @@
   {% if editoriale %}
   <link rel="stylesheet" href="assets/css/editoriale.css?v={{ 'src/assets/css/editoriale.css' | versione }}">
   {% for s in stili %}{% if s.id != 'modello' %}
-  <link rel="stylesheet" data-foglio="{{ s.id }}" media="not all" href="assets/css/{{ s.id }}.css?v={{ ('src/assets/css/' + s.id + '.css') | versione }}">
+  <link rel="stylesheet" data-foglio="{{ s.id }}" media="{{ 'all' if s.id == stili[0].id else 'not all' }}" href="assets/css/{{ s.id }}.css?v={{ ('src/assets/css/' + s.id + '.css') | versione }}">
   {% endif %}{% endfor %}
   {% endif %}
   <script>{{ avvio | safe }}</script>
