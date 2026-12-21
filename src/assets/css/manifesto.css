@@ -47,7 +47,7 @@ footer,#sec-articoli,#sec-tesi,.topics,.thesis-promo{margin-inline:4vw}
 .filters button{width:auto;border:0}
 .filters button span:last-child{font-size:.75rem}
 .filters button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
-#source{width:auto;max-width:100%}
+.source-field{width:fit-content;max-width:100%}
 
 .result-head{margin-top:32px}
 .paper-info h2{max-width:23ch;font-size:clamp(2.25rem,5vw,5.4rem)}

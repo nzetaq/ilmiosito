@@ -99,6 +99,9 @@ footer>span{font:italic 1.12rem var(--serif)}
 .catalog,.paper{display:grid;grid-template-columns:24% 1fr;gap:8%;margin:38px 0}
 .catalog aside,.paper-info{position:sticky;top:24px;align-self:start}
 .field,#source{display:flex;width:100%;padding:12px;border:1px solid var(--line);border-radius:0;gap:10px}
+.source-field{position:relative}
+#source{-webkit-appearance:none;appearance:none;padding-inline-end:36px}
+.source-field::after{content:'';position:absolute;inset-inline-end:14px;top:50%;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none}
 .field input{width:100%;min-width:0}
 .catalog .label{display:block;margin:32px 0 12px}
 .filters button{width:100%;justify-content:space-between;text-align:left;gap:6px;border-bottom:1px solid var(--line);padding:11px 0}

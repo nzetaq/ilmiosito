@@ -104,10 +104,12 @@ href="{{ a.url }}" target="_blank" rel="noopener"
         {% for t in topics %}<button data-topic="{{ t.id }}">{{ tr(t.it,t.en) }}<span>{{ t.count }}</span></button>{% endfor %}
       </div>
       <label class="label" for="source">{{ tr('Testata','Publication') }}</label>
-      <select id="source">
-        <option data-en="All publications" value="">Tutte le testate</option>
-        {% for id,source in sources %}<option value="{{ id }}">{{ source }}</option>{% endfor %}
-      </select>
+      <div class="source-field">
+        <select id="source">
+          <option data-en="All publications" value="">Tutte le testate</option>
+          {% for id,source in sources %}<option value="{{ id }}">{{ source }}</option>{% endfor %}
+        </select>
+      </div>
     </aside>
     <div>
       <div class="result-head">
