@@ -1,0 +1,33 @@
+<div class="panorama">
+  <h1 class="visually-hidden">{{ project() }}</h1>
+  <div aria-live="polite">
+    {% for a in recent %}
+    <article class="scena" id="scena-{{ loop.index }}" {% if not loop.first %}hidden{% endif %}>
+      {% if a.scene %}<img src="{{ a.scene }}" alt="" {% if loop.first %}fetchpriority="high"{% endif %}>{% endif %}
+      <div class="didascalia">
+        {{ meta(a) }}
+        <h2><a {{ external(a) }}>{{ tr(a.question or a.titolo,a.questionEn or a.titoloEn) }}</a></h2>
+        {% if a.question %}<p>{{ tr('Recensione','Review of') }} <i lang="en">{{ a.titolo | replace('Recensione ', '') }}</i></p>
+        {% else %}<p>{{ tr(a.text,a.sommarioEn) }}</p>{% endif %}
+        <a class="more" {{ external(a) }}>{{ tr('Leggi su ','Read on ') }}{{ a.fonte }} {{ icon('out') }}</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  <div class="controlli">
+    <button id="prev" aria-label="Precedente">{{ icon('arrow') }}</button>
+    <span id="position">01 / 03</span>
+    <button id="next" aria-label="Successivo">{{ icon('arrow') }}</button>
+  </div>
+</div>
+<div class="sommario">
+  {% for a in recent %}
+  <button aria-controls="scena-{{ loop.index }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
+    <span>0{{ loop.index }}</span>{{ tr(a.titolo,a.titoloEn) }}
+  </button>
+  {% endfor %}
+</div>
+<div class="richiamo">
+  <p>{{ tr(lead.detail or lead.text,lead.detailEn or lead.sommarioEn) }}</p>
+  {{ more() }}
+</div>

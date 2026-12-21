@@ -1,0 +1,33 @@
+<div class="rubrica">
+  <h1>{{ tr('In primo piano','In focus') }}</h1>
+  {{ more() }}
+</div>
+<div class="columns">
+  <article class="apertura">
+    <h2><a {{ external(lead) }}>{{ tr(lead.question or lead.titolo,lead.questionEn or lead.titoloEn) }}</a></h2>
+    <a class="illustrazione" {{ external(lead) }} tabindex="-1" aria-label="{{ lead.titolo }}">{{ picture(lead) }}</a>
+    {{ meta(lead) }}
+    {% if lead.question %}<p class="review">{{ tr('Recensione','Review of') }} <i lang="en">{{ lead.titolo | replace('Recensione ', '') }}</i></p>{% endif %}
+    <p>{{ tr(lead.detail or lead.text,lead.detailEn or lead.sommarioEn) }}</p>
+    <a class="more" {{ external(lead) }}>{{ tr('Leggi su ','Read on ') }}{{ lead.fonte }} {{ icon('out') }}</a>
+  </article>
+  {% for a in recent %}{% if not loop.first %}
+  <div class="colonna">
+    <article>
+      {{ meta(a) }}
+      <h2><a {{ external(a) }}>{{ tr(a.titolo,a.titoloEn) }}</a></h2>
+      <a class="illustrazione" {{ external(a) }} tabindex="-1" aria-label="{{ a.titolo }}">{{ picture(a) }}</a>
+      <p>{{ tr(a.text,a.sommarioEn) }}</p>
+      <a class="more" {{ external(a) }}>{{ tr('Leggi','Read') }} {{ icon('out') }}</a>
+    </article>
+    {% set extra = articles[loop.index + 1] %}
+    {% if extra %}
+    <article>
+      {{ meta(extra) }}
+      <h2><a {{ external(extra) }}>{{ tr(extra.titolo,extra.titoloEn) }} {{ icon('out') }}</a></h2>
+      <p>{{ tr(extra.text,extra.sommarioEn) }}</p>
+    </article>
+    {% endif %}
+  </div>
+  {% endif %}{% endfor %}
+</div>

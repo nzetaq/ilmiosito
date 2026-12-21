@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="it" data-page="home"{% if variant == 'pulsar' %} class="night"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ site.progetto }} · {{ site.nome }}</title>
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="proposte.css">
+  <script defer src="proposte.js"></script>
+  {% if variant %}
+  <link rel="stylesheet" href="varianti/{{ variant }}.css">
+  {% if variant in ['orizzonte','pulsar'] %}
+  <script defer src="varianti/{{ variant }}.js"></script>
+  {% endif %}
+  {% endif %}
+</head>
+<body>
+{% macro tr(it,en) -%}
+<span data-en="{{ en or it }}">{{ it }}</span>
+{%- endmacro %}
+{% macro icon(name) -%}
+<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#{{ name }}"/></svg>
+{%- endmacro %}
+{% macro mark() -%}
+<svg class="mark" aria-hidden="true" viewBox="0 0 48 40"><path fill="currentColor" d="M1 8l21 8v22L1 30zm46 0-21 8v22l21-8zM8 0l15 7v6L8 7zm32 0L25 7v6l15-6z"/></svg>
+{%- endmacro %}
+{% macro project() -%}
+<span lang="it" class="it">La Prassi <i>o il</i> Nulla</span><span lang="en" class="en">Praxis <i>or</i> Nothingness</span>
+{%- endmacro %}
+{% macro external(a) -%}
+href="{{ a.url }}" target="_blank" rel="noopener"
+{%- endmacro %}
+{% macro meta(a) -%}
+<div class="meta"><strong>{{ a.fonte }}</strong><time datetime="{{ a.data }}">{{ tr(a.month,a.monthEn) }}</time>{% if a.pdf %}<span>PDF</span>{% endif %}</div>
+{%- endmacro %}
+{% macro picture(a) -%}
+{% if a.img %}<div class="picture"><img alt="" src="{{ a.img }}" width="900" height="600"></div>{% endif %}
+{%- endmacro %}
+{% macro more() -%}
+<a class="more" href="#articoli">{{ tr('Tutti gli articoli','All articles') }} {{ icon('arrow') }}</a>
+{%- endmacro %}
+{% macro topiclist() %}
+<div class="topics">
+  <h2 class="label">{{ tr('Percorsi di lettura','Reading paths') }}</h2>
+  {% for t in topics %}<a href="#articoli?tema={{ t.id }}">{{ tr(t.it,t.en) }} <sup>{{ t.count }}</sup>{{ icon('arrow') }}</a>{% endfor %}
+</div>
+{% endmacro %}
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+  <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M2 12h20m-8-8 8 8-8 8"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6"/></symbol>
+</svg>
+<a class="skip" href="#main">{{ tr('Vai ai contenuti','Skip to content') }}</a>
+{% if variant == 'terza-pagina' %}
+<div class="testata">
+  <span>{{ tr('La sostanza sociale','The Social Substance') }}</span>
+  <a href="#home">{{ project() }}</a>
+  <time datetime="{{ lead.data }}">{{ tr(lead.month,lead.monthEn) }}</time>
+</div>
+{% endif %}
+<header>
+  {% if variant == 'pulsar' %}
+  <a class="pulse-brand" href="#home">
+    <svg viewBox="-24 -24 48 48" aria-hidden="true">
+      {% for i in range(6) %}<ellipse rx="21" ry="9" transform="rotate({{ i*30 }})"/>{% endfor %}
+      <circle r="3" fill="currentColor"/>
+    </svg>
+    <span>{{ project() }}<small>{{ tr('La sostanza sociale','The Social Substance') }} · {{ site.nome }}</small></span>
+  </a>
+  {% elif variant in ['manifesto','orizzonte'] %}
+  <a class="firma" href="#home">{{ project() }}</a>
+  <p>{{ tr('La sostanza sociale','The Social Substance') }} · {{ site.nome }}</p>
+  {% else %}
+  <a class="brand" href="#home">{{ mark() }}<span>{{ site.nome }}</span></a>
+  {% endif %}
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#articoli">{{ tr('Articoli','Articles') }}</a>
+    <a href="#tesi">{{ tr('Tesi','Thesis') }}</a>
+  </nav>
+  <div class="actions">
+    <button id="lang" lang="en" aria-label="English">EN</button>
+    <button id="mode" aria-label="Modalità notte">{{ icon('moon') }}{{ icon('sun') }}</button>
+    <button id="find" aria-label="Cerca">{{ icon('search') }}</button>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+<section id="sec-home">
+  {% if variant %}
+  {% include "varianti/" + variant + ".njk" %}
+  {% else %}
+  <div class="mast">
+    <h1>{{ project() }}</h1>
+    <p>{{ tr('La sostanza sociale','The Social Substance') }}</p>
+  </div>
+  <div class="rivista">
+    <article class="lead">
+      <div>
+        <div class="kicker label">{{ tr('In copertina','Cover story') }}</div>
+        <h2><a {{ external(lead) }}>{{ tr(lead.question or lead.titolo,lead.questionEn or lead.titoloEn) }}</a></h2>
+        {% if lead.question %}<p class="review">{{ tr('Recensione','Review of') }} <i lang="en">{{ lead.titolo | replace('Recensione ', '') }}</i></p>{% endif %}
+        <p class="summary">{{ tr(lead.detail or lead.text,lead.detailEn or lead.sommarioEn) }}</p>
+        <div class="read">
+          <a {{ external(lead) }} class="cta">{{ tr('Leggi su ','Read on ') }}{{ lead.fonte }} {{ icon('out') }}</a>
+          <time datetime="{{ lead.data }}">{{ tr(lead.month,lead.monthEn) }}</time>
+        </div>
+      </div>
+      {% if lead.img %}<a {{ external(lead) }} aria-label="{{ lead.titolo }}" tabindex="-1">{{ picture(lead) }}</a>{% endif %}
+    </article>
+    <div class="section-title"><h2>{{ tr('Altri scritti','More writing') }}</h2>{{ more() }}</div>
+    <div class="others">
+      {% for a in recent %}{% if not loop.first %}
+      <article class="story">
+        {{ picture(a) }}
+        <div>{{ meta(a) }}
+          <h3><a {{ external(a) }}>{{ tr(a.titolo,a.titoloEn) }} {{ icon('out') }}</a></h3>
+          <p>{{ tr(a.text,a.sommarioEn) }}</p>
+        </div>
+      </article>
+      {% endif %}{% endfor %}
+    </div>
+  </div>
+  {% endif %}
+  {% if variant != 'pulsar' %}
+  {{ topiclist() }}
+  <a href="#tesi" class="thesis-promo"><span class="label">{{ tr(thesis.tipo,thesis.tipoEn) }}</span><span lang="en">{{ thesis.titolo }}</span>{{ icon('arrow') }}</a>
+  {% endif %}
+</section>
+<section id="sec-articoli" hidden>
+  <div class="page-head"><h1>{{ tr('Articoli','Articles') }}</h1><a href="#home">{{ project() }}</a></div>
+  <div class="catalog">
+    <aside>
+      <label class="field">{{ icon('search') }}<input type="search" id="query" placeholder="Cerca negli articoli" aria-label="Cerca negli articoli"></label>
+      <h2 class="label">{{ tr('Argomento','Topic') }}</h2>
+      <div class="filters">
+        <button data-topic="">{{ tr('Tutti','All') }}<span>{{ articles.length }}</span></button>
+        {% for t in topics %}<button data-topic="{{ t.id }}">{{ tr(t.it,t.en) }}<span>{{ t.count }}</span></button>{% endfor %}
+      </div>
+      <label class="label" for="source">{{ tr('Testata','Publication') }}</label>
+      <select id="source">
+        <option data-en="All publications" value="">Tutte le testate</option>
+        {% for id,source in sources %}<option value="{{ id }}">{{ source }}</option>{% endfor %}
+      </select>
+    </aside>
+    <div>
+      <div class="result-head">
+        <span id="count" role="status"></span>
+        <button id="reset">{{ tr('Azzera filtri','Clear filters') }}</button>
+        {% if variant == 'pulsar' %}
+        <div class="views">
+          <button aria-pressed="true" data-view="list">{{ icon('sequence') }} {{ tr('Elenco','List') }}</button>
+          <button aria-pressed="false" data-view="grid">{{ icon('tiles') }} {{ tr('Griglia','Grid') }}</button>
+        </div>
+        {% endif %}
+      </div>
+      <div id="results">
+      {% for a in articles %}
+        <article class="entry" data-topics="{{ a.tags | join(' ') }}" data-source="{{ a.fonteId }}">
+          {{ meta(a) }}
+          <h2><a {{ external(a) }}>{{ tr(a.titolo,a.titoloEn) }} {{ icon('out') }}</a></h2>
+          <p>{{ tr(a.text,a.sommarioEn) }}</p>
+        </article>
+      {% endfor %}
+      </div>
+      <p class="empty" hidden>{{ tr('Nessuna corrispondenza. Prova a cambiare parola o ad azzerare i filtri.','No matches. Try a different keyword or clear the filters.') }}</p>
+    </div>
+  </div>
+</section>
+<section id="sec-tesi" hidden>
+  {% if variant == 'pulsar' %}
+  <div class="reading-bar" aria-hidden="true"></div>
+  {% endif %}
+  <div class="page-head"><h1>{{ tr('Tesi','Thesis') }}</h1><a href="#home">{{ project() }}</a></div>
+  <div class="paper">
+    <div class="paper-info">
+      <div class="label">{{ tr(thesis.tipo,thesis.tipoEn) }}</div>
+      <h2 lang="en">{{ thesis.title }}{% if thesis.subtitle %}: <span>{{ thesis.subtitle }}</span>{% endif %}</h2>
+      <p>{{ site.nome }} · {{ tr('Inglese','English') }}</p>
+      <a class="cta" href="{{ thesis.gruppoUrl }}" target="_blank" rel="noopener">{{ tr('Leggi su Academia','Read on Academia') }} {{ icon('out') }}</a>
+      <details>
+        <summary>{{ tr('Riferimento bibliografico','Bibliographic reference') }}</summary>
+        <p id="citation">{{ citation }}</p>
+        <button id="copy">{{ tr('Copia riferimento','Copy reference') }}</button>
+        <span id="feedback" role="status"></span>
+      </details>
+    </div>
+    <article lang="en">
+      <div class="result-head"><h3 class="label">Abstract</h3>
+        <div class="size"><button id="minus" aria-label="Riduci testo">A−</button><button id="plus" aria-label="Ingrandisci testo">A+</button></div>
+      </div>
+      <div class="abstract">{% for p in thesis.paragraphs %}<p>{{ p }}</p>{% endfor %}</div>
+    </article>
+  </div>
+</section>
+</main>
+<footer>
+  <a href="#home">{{ mark() }} {{ site.nome }}</a>
+  <span>{{ tr(site.motto,site.en.motto) }}</span>
+  <a href="{{ site.licenza.url }}">{{ site.licenza.nome }}</a>
+</footer>
+<dialog id="searchBox" aria-labelledby="searchTitle">
+  <div class="result-head">
+    <h2 id="searchTitle">{{ tr('Cerca fra gli scritti','Search the writings') }}</h2>
+    <button id="close" aria-label="Chiudi">×</button>
+  </div>
+  <label class="field">{{ icon('search') }}<input type="search" id="term" placeholder="Titolo, tema, parola…" aria-labelledby="searchTitle" autofocus></label>
+  <div id="matches" aria-live="polite"></div>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+  <symbol id="sequence" viewBox="0 0 24 24"><path d="M2 5h3m3 0h14M2 12h3m3 0h14M2 19h3m3 0h14"/></symbol>
+  <symbol id="tiles" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M7 4v16l12-8z"/></symbol>
+</svg>
+<div class="universe">
+  <div class="sky-head">
+    <h1><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M0 10H6L10 2l5 14 4-6h7"/></svg>{{ tr('Ultimi scritti','Latest writing') }}</h1>
+    {{ more() }}
+  </div>
+  <div class="sky">
+    <canvas id="pulsar" aria-hidden="true"></canvas>
+    {% for a in recent %}
+    <article class="satellite">
+      <h2>
+        <button type="button" class="signal" aria-expanded="false" aria-controls="preview-{{ loop.index }}">
+          <span class="drift">
+            <span class="tag"><span class="beacon"></span>0{{ loop.index }} <b></b> {{ a.fonte }}</span>
+            <span class="headline">{{ tr(a.titolo,a.titoloEn) }}</span>
+            <span class="stamp">{{ tr(a.month,a.monthEn) }}{% if a.pdf %} · PDF{% endif %}</span>
+          </span>
+        </button>
+      </h2>
+      <dialog class="preview" id="preview-{{ loop.index }}" aria-labelledby="heading-{{ loop.index }}">
+        <button class="dismiss" type="button" aria-label="Chiudi">×</button>
+        {% if a.scene %}<img class="scene" src="{{ a.scene }}" alt="">{% else %}{{ picture(a) }}{% endif %}
+        <div class="preview-body">
+          {{ meta(a) }}
+          <h3 id="heading-{{ loop.index }}">{{ tr(a.titolo,a.titoloEn) }}</h3>
+          <p>{{ tr(a.text,a.sommarioEn) }}</p>
+          <a {{ external(a) }} class="cta">{{ tr('Leggi su ','Read on ') }}{{ a.fonte }} {{ icon('out') }}</a>
+        </div>
+      </dialog>
+    </article>
+    {% endfor %}
+  </div>
+  <div class="sky-foot">
+    <button id="motion">
+      <span>{{ icon('pause') }} {{ tr('Pausa','Pause') }}</span>
+      <span>{{ icon('play') }} {{ tr('Riprendi','Resume') }}</span>
+    </button>
+  </div>
+</div>
