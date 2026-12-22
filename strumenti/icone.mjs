@@ -25,10 +25,17 @@ function ico(immagini) {
 export async function generaIcone(output) {
   const marchio = sharp('src/assets/img/favicon.svg', { density: 576 })
   const png = lato => marchio.clone().resize(lato, lato).png()
+  // La stessa punta resta in (2, 2) pixel CSS anche sugli schermi Retina.
+  const cursori = ['pulsar-cursore', 'pulsar-cursore-link'].flatMap(nome => {
+    const disegno = sharp(`src/assets/img/${nome}.svg`, { density: 288 })
+    return [1, 2].map(scala => disegno.clone().resize(28 * scala).png()
+      .toFile(join(output, 'assets/img', `${nome}${scala === 2 ? '-2x' : ''}.png`)))
+  })
   const piccole = await Promise.all([16, 32, 48].map(lato =>
     png(lato).toBuffer({ resolveWithObject: true })
   ))
   await Promise.all([
+    ...cursori,
     writeFile(join(output, 'favicon.ico'), ico(piccole)),
     png(180).flatten({ background: '#050912' }).toFile(join(output, 'apple-touch-icon.png')),
     png(192).toFile(join(output, 'assets/img/pulsar-192.png')),

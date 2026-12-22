@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28">
+  <defs>
+    <linearGradient id="luce" x2=".35" y2="1">
+      <stop stop-color="#f0ffff"/>
+      <stop offset=".45" stop-color="#57f7ee"/>
+      <stop offset="1" stop-color="#aa93ff"/>
+    </linearGradient>
+    <path id="freccia" d="M2 2 21 12 12 13.5 9 22Z" stroke-linejoin="round"/>
+  </defs>
+  <use href="#freccia" fill="url(#luce)" stroke="#071330" stroke-width="3.6"/>
+  <path d="M2 2 12 13.5 9 22Z" fill="#2045aa"/>
+  <use href="#freccia" fill="none" stroke="url(#luce)" stroke-width="1.6"/>
+</svg>

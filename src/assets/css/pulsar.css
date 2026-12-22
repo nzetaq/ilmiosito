@@ -10,6 +10,17 @@
   --bg:#050912;--ink:#eff6ff;--accent:#70f5fb;--violet:#c4a4ff;--mid:#92baff;
   --panel:#0a1223f5;--edge:#94beff38;--soft:#86b0ff0c;--shade:#01030da8;--glow:#3162ef25;
 }
+@media (any-pointer:fine) and (prefers-contrast:no-preference) and (forced-colors:none){
+  :root[data-stile=pulsar],:root[data-stile=pulsar] dialog::backdrop{
+    cursor:url(../img/pulsar-cursore.png) 2 2,default;
+    cursor:image-set(url(../img/pulsar-cursore.png) 1x,url(../img/pulsar-cursore-2x.png) 2x) 2 2,default;
+  }
+  :root[data-stile=pulsar] :is(a[href],button:enabled,select:enabled,summary){
+    cursor:url(../img/pulsar-cursore-link.png) 2 2,pointer;
+    cursor:image-set(url(../img/pulsar-cursore-link.png) 1x,url(../img/pulsar-cursore-link-2x.png) 2x) 2 2,pointer;
+  }
+  :root[data-stile=pulsar] :is(.field,input[type=search]){cursor:text}
+}
 :root[data-page=home] footer{display:none}
 body{width:min(90%,1500px);background:var(--bg);background-image:radial-gradient(ellipse at 50% 35vh,var(--glow),transparent 65vh);background-attachment:fixed}
 body:before{content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(circle,var(--edge) .75px,transparent 1px) center top / 32px 32px;opacity:.46;mask-image:linear-gradient(transparent,#000 22%,#000 85%,transparent)}
