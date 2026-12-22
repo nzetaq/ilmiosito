@@ -1,0 +1,153 @@
+@font-face{font-family:Space;src:url(dist/assets/font/space-grotesk-latin.woff2);font-weight:400 700}
+@font-face{font-family:Archivo;src:url(dist/assets/font/archivo-latin.woff2);font-weight:400 700}
+.tavola{
+  --bg:#f4f8ff;--ink:#091632;--accent:#005e8a;--muted:#415376;--edge:#21437533;
+  --glow:#7596f423;--tinta:#1768db;--caldo:#f4364c;
+  box-sizing:border-box; width:min(90%,1320px); margin:auto; padding-block:clamp(24px,4.5vh,68px);
+  color:var(--ink); background:var(--bg); font:400 16px/1.5 Archivo,sans-serif;
+}
+.night .tavola{
+  --bg:#050912;--ink:#eff6ff;--accent:#70f5fb;--muted:#acbcd4;--edge:#94beff38;
+  --glow:#3162ef1c;--tinta:#458dff;--caldo:#ff254f;color-scheme:dark;
+}
+.tavola:before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(circle,var(--edge) .75px,transparent 1px) center top / 32px 32px,
+             radial-gradient(ellipse at 50% 40%,var(--glow),transparent 75%);
+  mask-image:linear-gradient(transparent,#000 25%,#000 75%,transparent)
+}
+.tavola :is(h1,h2,p){margin:0}
+.tavola header,.tavola .controlli,.occhiello,.prova,.esempio,.tavola button,.cambio-segno{
+  display:flex;align-items:center
+}
+.tavola header{justify-content:space-between;gap:22px;flex-wrap:wrap;border-bottom:1px solid var(--edge);padding-bottom:30px}
+.occhiello,.studio h2 span,.prova,.cambio-segno button{
+  font:500 .78rem/1.4 ui-monospace,Menlo,monospace;text-transform:uppercase;letter-spacing:.11em
+}
+.occhiello{gap:12px;color:var(--accent)}
+.occhiello span{opacity:.55}
+.tavola svg:not(.sigillo){width:18px;stroke:currentColor;fill:none;stroke-width:1.75}
+.tavola .occhiello svg{width:26px}
+.tavola h1{font:500 clamp(2.4rem,4.2vw,4.2rem)/1.08 Space,sans-serif;letter-spacing:-.06em;margin-top:12px}
+.tavola .controlli{gap:10px}
+.tavola button,.cambio-segno{
+  border-radius:30px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);
+  padding:12px 18px;font:500 .93rem Space,sans-serif;gap:9px
+}
+.tavola button{cursor:pointer;min-width:118px;justify-content:center}
+.tavola button:hover,.cambio-segno :is(a,button):hover,.studio:hover .prova{color:var(--accent);border-color:currentColor}
+.night .luna,html:not(.night) .sole,.fermo .stop,html:not(.fermo) .play{display:none}
+.tavola main{display:grid;grid-template-columns:repeat(3,1fr);margin-top:clamp(20px,4vh,52px)}
+.studio{
+  position:relative;display:flex;flex-direction:column;align-items:center;color:inherit;
+  text-decoration:none;text-align:center;padding:12px 14px;min-width:0
+}
+.studio+.studio{border-left:1px solid var(--edge)}
+.studio:before{
+  content:'';position:absolute;inset:0;z-index:-1;
+  background:radial-gradient(circle closest-side at 50% 30%,color-mix(in srgb,var(--tinta) 17%,transparent),transparent)
+}
+.studio[data-segno=forgia]{--tinta:var(--caldo)}
+.studio[data-segno=filamenti]{--tinta:#795bfe}
+.studio>.sigillo{width:clamp(158px,min(17vw,26vh),260px);margin:10px 0 clamp(25px,4.8vh,64px)}
+.studio h2{display:flex;gap:12px;align-items:center;font:500 2rem/1.18 Space,sans-serif;letter-spacing:-.045em}
+.studio h2 span{color:var(--accent)}
+.studio p{font-size:.94rem;color:var(--muted);margin:8px 0 0;min-height:3em;text-wrap:balance}
+.esempio{gap:14px;text-align:left;font:600 1.36rem/1.15 Space,sans-serif;letter-spacing:-.05em;margin:24px 0 36px}
+.esempio small{display:block;color:color-mix(in srgb,var(--ink) 76%,var(--bg));font:400 .78rem/1.2 Archivo,sans-serif;letter-spacing:.015em;margin-top:5px}
+.esempio .sigillo{width:45px;height:45px}
+.prova{font:500 .92rem/1.5 Space,sans-serif;text-transform:none;letter-spacing:0;gap:10px;border-bottom:1px solid var(--edge);padding:4px 0}
+.prova svg{color:var(--accent)}
+.studio:focus-visible,.tavola button:focus-visible,.cambio-segno :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.cambio-segno{position:fixed;z-index:6;left:50%;bottom:max(15px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:4px;gap:3px;background:var(--panel);box-shadow:0 6px 26px var(--shade)}
+.cambio-segno button,.cambio-segno a{font:500 .86rem Space,sans-serif;letter-spacing:0;text-transform:none;display:flex;align-items:center;gap:8px;white-space:nowrap;min-height:36px;border-radius:20px;padding:0 14px}
+.cambio-segno button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+.cambio-segno a{border-right:1px solid var(--edge);border-radius:0;color:var(--muted)}
+.cambio-segno a svg{width:15px;fill:none;stroke:currentColor;stroke-width:2}
+@media (max-width:980px){
+  .esempio{gap:8px;font-size:1.1rem}
+  .esempio small{font-size:.67rem}
+  .esempio .sigillo{width:36px;height:36px}
+}
+@media (max-width:800px){
+  .tavola main{display:block;margin:0}
+  .studio{display:grid;grid-template-columns:32% auto;gap:8px 22px;text-align:left;padding:30px 0}
+  .studio+.studio{border:0;border-top:1px solid var(--edge)}
+  .studio>.sigillo{width:88%;margin:0 auto;grid-row:1/5}
+  .studio:before{background:radial-gradient(circle closest-side at 16% 50%,color-mix(in srgb,var(--tinta) 15%,transparent),transparent)}
+  .studio p{min-height:0;margin:0}
+  .esempio{margin:12px 0}
+  .prova{width:fit-content}
+}
+@media (max-width:720px){
+  .cambio-segno{position:static;transform:none;width:max-content;margin:6px auto}
+  .cambio-segno button,.cambio-segno a{font-size:.77rem;padding:0 9px;min-height:34px;gap:4px}
+}
+@media(max-width:520px){
+  .tavola{padding-block:26px}
+  .tavola header{padding-bottom:22px;gap:18px}
+  .tavola button{padding:9px 13px;min-width:108px}
+  .occhiello{font-size:.69rem}
+  .studio{gap:6px 15px;padding:24px 0}
+  .studio h2{font-size:1.5rem;gap:8px}
+  .studio p,.prova{font-size:.82rem}
+  .esempio{font-size:1.05rem;margin:9px 0;gap:6px}
+  .esempio .sigillo{width:30px;height:30px}
+  .esempio small{font-size:.66rem}
+}
+@media(max-width:370px){
+  .studio{gap:6px 10px;grid-template-columns:30% auto}
+  .cambio-segno button,.cambio-segno a{padding:0 6px;font-size:.73rem}
+}
+
+.stili{display:flex;gap:clamp(18px,3vw,54px);border-bottom:1px solid var(--edge);font:500 1rem Space,sans-serif}
+.stili a{text-decoration:none;color:var(--muted);padding:16px 0;white-space:nowrap}
+.stili a:last-child{margin-left:auto}
+.stili a:hover,.stili [aria-current]{color:var(--accent)}
+.stili [aria-current]{box-shadow:inset 0 -2px}
+.tavola:not([data-tavola=pulsar]):before,.tavola:not([data-tavola=pulsar]) .studio:before{display:none}
+@font-face{font-family:Crimson;src:url(dist/assets/font/crimson-600-latin.woff2);font-weight:600}
+[data-tavola=modello]{
+  --bg:#faf8f2;--ink:#1d1b18;--accent:#aa2c19;--edge:#1d1b183d;--muted:#534e44
+}
+.night [data-tavola=modello]{
+  --bg:#191816;--ink:#f4efe4;--accent:#ff846c;--edge:#f4efe44a;--muted:#cec5b5
+}
+[data-tavola=modello] :is(h1,h2){font-family:Crimson,serif;font-weight:600;letter-spacing:-.04em}
+[data-tavola=modello] .esempio{font:600 1.12rem Archivo,sans-serif;letter-spacing:-.035em;gap:10px}
+[data-tavola=modello] .esempio .sigillo{width:38px;height:38px}
+[data-tavola=modello] button{border-radius:8px}
+[data-tavola=manifesto]{
+  --bg:#15140f;--ink:#f9f6ec;--accent:#ff7144;--muted:#e3ddcf;--edge:#f9f6ec52;
+  font-family:Space,sans-serif
+}
+.night [data-tavola=manifesto]{
+  --bg:#090908;--ink:#f7f5e9;--accent:#ff895b;--muted:#ffaf95;--edge:#ff80545c
+}
+[data-tavola=manifesto] :is(h1,h2){font-weight:700;letter-spacing:-.075em}
+[data-tavola=manifesto] .esempio{font:700 1.68rem/.96 Space,sans-serif;letter-spacing:-.085em}
+[data-tavola=manifesto] .esempio .sigillo{width:49px;height:49px}
+[data-tavola=manifesto] button{border-radius:0}
+.cambio-segno{background:var(--bg);border-color:var(--line);box-shadow:0 6px 26px #0002}
+.cambio-segno .pausa-logo svg{width:16px;stroke:currentColor;fill:none;stroke-width:2}
+.cambio-segno .pausa-logo{padding:0 10px}
+html[data-stile=pulsar] .pausa-logo{display:none}
+html:not([data-stile=pulsar]) .cambio-segno{position:static;transform:none;width:max-content;margin:10px auto;box-shadow:none}
+html[data-stile=manifesto] .cambio-segno,html[data-stile=manifesto] .cambio-segno button{border-radius:0}
+@media(max-width:720px){
+  [data-tavola=modello] .esempio{font-size:1rem}
+  [data-tavola=modello] .esempio .sigillo{width:30px;height:30px}
+  [data-tavola=manifesto] .esempio{font-size:1.22rem}
+  [data-tavola=manifesto] .esempio .sigillo{width:34px;height:34px}
+}
+@media(max-width:520px){
+  .tavola .occhiello{font-size:.62rem;gap:7px;letter-spacing:.045em}
+  .tavola .occhiello svg{width:20px}
+  .stili{gap:14px;font-size:.81rem}
+  .stili a{padding:14px 0}
+  .cambio-segno a span{display:none}
+}
+@media(max-width:365px){
+  .stili{gap:10px;font-size:.74rem}
+  .tavola .occhiello{font-size:.56rem}
+}

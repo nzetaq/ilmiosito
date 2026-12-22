@@ -1,0 +1,113 @@
+/* Le due gamme riprendono i filamenti e i punti di luce di Pulsar. */
+svg.sigillo, .pulse-brand > svg.sigillo {
+  display:block; flex:none; overflow:visible; stroke:none; fill:none;
+  --ciano:#008d9f; --az:#1446cb; --azzurro:#224dbc; --lilla:#6823c3;
+  --ghiaccio:#005077; --scintilla:#002576;
+  --fuoco:#da0846; --rosso:#e32228; --ardore:#ff6a21;
+  --porpora:#7221bd; --rosa:#ae0a95; --ombra:#630041;
+  --riflesso:#ffb95d; --brace:#f62512;
+}
+.night svg.sigillo, .night .pulse-brand > svg.sigillo {
+  --ciano:#34ffe1; --az:#3981ff; --azzurro:#90caff; --lilla:#ce8bff;
+  --ghiaccio:#c5ffff; --scintilla:#f2ffff;
+  --fuoco:#fd1f65; --rosso:#ff4840; --ardore:#ffb954;
+  --porpora:#a73ffa; --rosa:#ffa9ff; --ombra:#830063;
+  --riflesso:#ffe0a2; --brace:#ffaf50;
+}
+.sigillo .az{stop-color:var(--az)}
+.sigillo .azzurro{stop-color:var(--azzurro)}
+.sigillo .ciano{stop-color:var(--ciano)}
+.sigillo .ghiaccio{stop-color:var(--ghiaccio)}
+.sigillo .lilla{stop-color:var(--lilla)}
+.sigillo .rosa{stop-color:var(--rosa)}
+.sigillo .fuoco{stop-color:var(--fuoco)}
+.sigillo .porpora{stop-color:var(--porpora)}
+.sigillo .ardore{stop-color:var(--ardore)}
+.sigillo .rosso{stop-color:var(--rosso)}
+
+.satellite-logo{transform-origin:50px 50px;animation:passaggio 8.4s linear infinite}
+@keyframes passaggio{from{transform:rotate(-42deg)}to{transform:rotate(318deg)}}
+.battuta{transform-origin:86px 87px;animation:colpo 4.2s ease-in-out infinite}
+.scorie{animation:scintille 4.2s ease-out infinite}
+@keyframes colpo{
+  0%,32%,64%,100%{transform:rotate(0)}
+  51%{transform:rotate(7deg);animation-timing-function:ease-in}
+  56%{transform:rotate(-2deg)}
+  59%{transform:rotate(1deg)}
+}
+@keyframes scintille{
+  0%,55%{opacity:0;transform:translate(5px,-6px)}
+  56%{opacity:1}
+  66%,100%{opacity:0;transform:translate(-5px,7px)}
+}
+.onde{stroke-dasharray:13 87;animation:flusso 4.2s linear infinite}
+.onda-1{animation-delay:-.22s}
+.onda-2{animation-delay:-.44s}
+@keyframes flusso{to{stroke-dashoffset:-100}}
+.stella{transform-origin:56px 31px;animation:bagliore 2.8s ease-in-out infinite}
+@keyframes bagliore{0%,100%{transform:scale(.62);opacity:.7}50%{transform:scale(1.15);opacity:1}}
+.fermo .sigillo *{animation-play-state:paused}
+
+@media (max-width:420px) {
+  html[data-stile=pulsar] .pulse-brand{max-width:calc(100% - 124px)}
+  html[data-stile=pulsar] .pulse-brand > svg.sigillo{width:28px;height:28px}
+  html[data-stile=pulsar] .pulse-brand small{text-wrap:balance;line-height:1.12;margin-top:3px}
+}
+@media (max-width:345px) {
+  html[data-stile=pulsar] .pulse-brand{font-size:.84rem}
+  html[data-stile=pulsar] .pulse-brand > svg.sigillo{width:25px;height:25px}
+}
+
+.riflusso{stroke-dasharray:12 88;animation:flusso 4.2s linear infinite}
+.riflusso.onda-1{animation-delay:-.15s}
+.riflusso.onda-2{animation-delay:-.3s}
+.sole-rosso{animation:sorgere 8.4s ease-in-out infinite}
+@keyframes sorgere{0%,100%{transform:translateY(7px)}50%{transform:translateY(-3px)}}
+.pagine{transform-origin:50px 82px;animation:sfoglia 4.2s ease-in-out infinite}
+@keyframes sfoglia{
+  0%,15%,68%,100%{transform:scale(1)}
+  39%{transform:scale(.89,1.18)}
+}
+.bordo-tipografico{transform-origin:50px 50px;animation:giro 33.6s linear infinite}
+@keyframes giro{to{transform:rotate(360deg)}}
+
+svg.sigillo{--avorio:#f9f6ec;--arancio:#ff532b;--carbone:#15140f}
+.night svg.sigillo{--arancio:#ff8054;--carbone:#090908}
+.turbina{transform-origin:46px 45px;animation:giro 16.8s linear infinite}
+.registro{transform-origin:50px 50px;animation:fuori-registro 4.2s cubic-bezier(.68,0,.32,1) infinite}
+@keyframes fuori-registro{
+  0%,22%,85%,100%{transform:rotate(0)}
+  40%,52%{transform:rotate(-9deg)}
+  69%{transform:rotate(3deg)}
+}
+.leva-ferro{transform-origin:87px 87px;animation:leva 4.2s ease-in-out infinite}
+@keyframes leva{
+  0%,55%,100%{transform:rotate(0deg)}
+  30%{transform:rotate(6deg);animation-timing-function:ease-in}
+  41%{transform:rotate(-8deg)}
+  47%{transform:rotate(2deg)}
+}
+
+/* L'icona editoriale prende il posto del libro. Nella colonna di Manifesto
+   ha il suo spazio sopra il titolo, sulle testate orizzontali lo affianca. */
+header .brand .sigillo{width:38px;height:38px}
+header .firma > .sigillo{width:clamp(54px,5.2vw,84px);height:auto;margin-bottom:16px}
+html[data-stile=manifesto] header{overflow-y:auto}
+@media(min-width:951px) and (max-height:730px){
+  header .firma>.sigillo{width:43px;margin-bottom:9px}
+  html[data-stile=manifesto] header p{margin-block:12px}
+  html[data-stile=manifesto] nav a{padding-block:10px}
+}
+@media(max-width:950px){
+  header .firma{display:flex;align-items:center;gap:12px}
+  header .firma>.sigillo{width:42px;margin-bottom:0}
+  html[data-stile=manifesto] header{overflow:visible}
+}
+@media(max-width:720px){
+  header .brand .sigillo{width:30px;height:30px}
+  header .firma{gap:7px}
+  header .firma>.sigillo{width:34px}
+}
+@media(max-width:370px){
+  header .brand .sigillo, header .firma>.sigillo{width:26px;height:26px}
+}

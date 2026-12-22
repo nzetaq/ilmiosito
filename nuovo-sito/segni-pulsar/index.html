@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="it" class="night">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Falce e martello · Studi per la testata</title>
+  <link rel="stylesheet" href="anteprima.css">
+  <link rel="stylesheet" href="segni.css">
+</head>
+<body class="tavola">
+  <header>
+    <div>
+      <p class="occhiello"><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M0 10H6L10 2l5 14 4-6h7"/></svg>La Prassi o il Nulla <span>/</span> Studi per la testata</p>
+      <h1>Falce e martello</h1>
+    </div>
+    <div class="controlli">
+      <button id="anima" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="stop" d="M8 5v14m8-14v14" stroke-width="3"/><path class="play" d="M7 4v16l12-8z"/></svg>
+        <span>Pausa</span>
+      </button>
+      <button id="tema" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><g class="sole"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g><path class="luna" d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg>
+        <span>Giorno</span>
+      </button>
+    </div>
+  </header>
+  <nav class="stili" aria-label="Studi per stile">
+    <a href="?stile=pulsar">Pulsar</a>
+    <a href="?stile=modello">Modello</a>
+    <a href="?stile=manifesto">Manifesto</a>
+    <a href="?stile=primi">Primi studi</a>
+  </nav>
+  <main></main>
+  <template id="scheda">
+    <a class="studio">
+      <h2><span></span></h2>
+      <p></p>
+      <div class="esempio"></div>
+      <div class="prova">Prova nella Home <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg></div>
+    </a>
+  </template>
+  <script src="segni.js"></script>
+  <script src="anteprima.js"></script>
+</body>
+</html>
