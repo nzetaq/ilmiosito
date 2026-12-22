@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28">
+  <defs>
+    <linearGradient id="luce" x2="0" y2="1">
+      <stop stop-color="#57f7ee"/>
+      <stop offset=".5" stop-color="#c5ffff"/>
+      <stop offset="1" stop-color="#bd92ff"/>
+    </linearGradient>
+    <path id="testo" d="M10 4Q14 4 14 7Q14 4 18 4M14 7V21M10 24Q14 24 14 21Q14 24 18 24"
+          fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+  <use href="#testo" stroke="#071330" stroke-width="3.2"/>
+  <use href="#testo" stroke="url(#luce)" stroke-width="1.5"/>
+</svg>
