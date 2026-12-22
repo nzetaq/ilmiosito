@@ -129,8 +129,33 @@ export function avviaPulsar(){
     for(const item of views) item.setAttribute('aria-pressed',String(item===button))
     results.classList.toggle('tiles',button.dataset.view==='grid')
   }
+  // Durante lo scorrimento basta la posizione della pagina. Ricalcoliamo gli
+  // estremi solo quando cambia la finestra o l'altezza dell'elenco filtrato.
+  let pulse = null
+  function movePulse(){
+    if(!pulse) return
+    const {start,end,distance} = pulse
+    const progress = end>start ? Math.min(1,Math.max(0,(scrollY-start)/(end-start))) : 0
+    results.style.setProperty('--pulse-y',distance*progress+'px')
+  }
+  function measurePulse(){
+    pulse = null
+    const root = document.documentElement
+    if(root.dataset.stile!=='pulsar' || root.dataset.page!=='articoli' || results.classList.contains('tiles')) return
+    const entries = results.querySelectorAll('.entry:not([hidden])')
+    if(!entries.length) return
+    const distance = entries[entries.length-1].offsetTop
+    const origin = results.getBoundingClientRect().top + scrollY - innerHeight*.55
+    const start = Math.max(0,origin)
+    const end = Math.min(root.scrollHeight-innerHeight,origin+distance)
+    pulse = {start,end,distance}
+    movePulse()
+  }
+  new ResizeObserver(measurePulse).observe(results)
+  window.addEventListener('resize',measurePulse)
   window.addEventListener('scroll',()=>{
     if(selected>=0 && !panels[selected].matches(':modal')) closePreview()
+    movePulse()
   },{passive:true})
 
   // Una superficie toroidale formata da filamenti, proiettata sul piano della pagina.

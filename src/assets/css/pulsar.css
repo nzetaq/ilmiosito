@@ -130,7 +130,12 @@ footer>span{font:400 .75rem var(--mono)}
 .filters button[aria-pressed=true]:before{content:'';background:var(--accent);box-shadow:0 0 10px var(--accent);border-radius:50%;width:6px;height:6px;flex-shrink:0}
 .filters button span:first-child{margin-right:auto}
 #results{position:relative;margin:20px 0 0 6px}
-#results:not(.tiles):before{content:'';position:absolute;left:0;top:32px;bottom:0;width:1px;background:linear-gradient(var(--accent),var(--edge) 280px,var(--edge))}
+#results:not(.tiles):before{
+  content:'';position:absolute;left:-1px;top:33px;bottom:0;width:3px;pointer-events:none;
+  background:
+    radial-gradient(ellipse 1.5px 190px at 50% var(--pulse-y,0px),var(--accent) 30%,transparent),
+    linear-gradient(var(--edge),var(--edge)) center/1px 100% no-repeat
+}
 .entry{border-bottom:0;padding:24px 18px 26px 34px}
 .entry:before{content:'';position:absolute;top:29px;left:-4px;width:7px;height:7px;background:var(--bg);border:1px solid var(--accent);border-radius:50%}
 .entry:hover:before{background:var(--accent);box-shadow:0 0 14px var(--accent)}
