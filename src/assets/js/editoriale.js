@@ -1,6 +1,7 @@
 import { applicaLingua, avviaLingua } from './lingua.js'
 import { avviaAnalisi } from './analisi.js'
 import { avviaPulsar } from './pulsar.js'
+import { avviaAnteprime } from './anteprime.js'
 
 const root = document.documentElement
 const $ = s => document.querySelector(s)
@@ -28,6 +29,7 @@ const includes = (text,q) => normalize(q).split(' ').every(word=>
   word==='ia' ? /\bia\b|intelligenza artificiale|artificial intelligence/.test(text) : text.includes(word))
 
 function filter(){
+  document.dispatchEvent(new CustomEvent('nzq:filtri'))
   const source = sourceSelect.value
   let count = 0
   for(const {el,text} of index){
@@ -249,7 +251,10 @@ function design(id){
   }
   if(!explicitTheme) theme(id==='pulsar')
   document.dispatchEvent(new CustomEvent('nzq:stile'))
-  if(id==='pulsar') avviaPulsar()
+  if(id==='pulsar'){
+    avviaPulsar()
+    avviaAnteprime(entries)
+  }
   labels()
 }
 function togglePicker(open){

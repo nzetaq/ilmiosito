@@ -36,6 +36,18 @@ href="{{ a.url }}" target="_blank" rel="noopener"
 {% macro picture(a) -%}
 {% if a.img %}<div class="picture"><img alt="" src="{{ a.img }}" width="900" height="600"></div>{% endif %}
 {%- endmacro %}
+{% macro preview(a,id,archive=false) -%}
+<dialog class="preview" id="preview-{{ id }}" aria-labelledby="heading-{{ id }}" aria-describedby="summary-{{ id }}">
+  <button class="dismiss" type="button" aria-label="Chiudi" data-en-etichetta="Close">{{ icon('cross') }}</button>
+  {% if a.scene %}<img class="scene" src="{{ a.scene }}" alt=""{% if archive %} loading="lazy"{% endif %}>{% else %}{{ picture(a) }}{% endif %}
+  <div class="preview-body">
+    {{ meta(a) }}
+    <h3 id="heading-{{ id }}">{{ tr(a.titolo,a.titoloEn) }}</h3>
+    <p id="summary-{{ id }}">{% if archive and a.anteprima %}{{ tr(a.anteprima,a.anteprimaEn) }}{% else %}{{ tr(a.text,a.sommarioEn) }}{% endif %}</p>
+    <a {{ external(a) }} class="cta">{{ tr('Leggi su ','Read on ') }}{{ a.fonte }} {{ icon('out') }}</a>
+  </div>
+</dialog>
+{%- endmacro %}
 {% macro more() -%}
 <a class="more" href="#articoli">{{ tr('Tutti gli articoli','All articles') }} {{ icon('arrow') }}</a>
 {%- endmacro %}
@@ -59,6 +71,8 @@ href="{{ a.url }}" target="_blank" rel="noopener"
   <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
   <symbol id="moon" viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></symbol>
   <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.3"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6 18 18M18 6 6 18"/></symbol>
 </svg>
 <a class="skip" href="#main">{{ tr('Vai ai contenuti','Skip to content') }}</a>
 <header>
@@ -138,6 +152,7 @@ href="{{ a.url }}" target="_blank" rel="noopener"
         <article class="entry" data-topics="{{ a.tags | join(' ') }}" data-source="{{ a.fonteId }}">
           {{ meta(a) }}
           <h2><a {{ external(a) }}>{{ tr(a.titolo,a.titoloEn) }} {{ icon('out') }}</a></h2>
+          <button type="button" class="peek" aria-label="Anteprima di {{ a.titolo }}" data-en-etichetta="Preview of {{ a.titoloEn or a.titolo }}" aria-controls="preview-{{ a.slug }}" aria-haspopup="dialog" hidden>{{ icon('eye') }}</button>
           <p>{{ tr(a.text,a.sommarioEn) }}</p>
         </article>
       {% endfor %}
@@ -145,6 +160,7 @@ href="{{ a.url }}" target="_blank" rel="noopener"
       <p class="empty" hidden>{{ tr('Nessuna corrispondenza. Prova a cambiare parola o ad azzerare i filtri.','No matches. Try a different keyword or clear the filters.') }}</p>
     </div>
   </div>
+  {% for a in articles %}{{ preview(a,a.slug,true) }}{% endfor %}
 </section>
 <section id="sec-tesi" hidden>
   <div class="page-head">

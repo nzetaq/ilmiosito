@@ -1,3 +1,5 @@
+import { dissolvi } from './anteprime.js'
+
 // Il modulo è già disponibile al cambio di stile. Attiva le interazioni
 // una sola volta, quando i titoli diventano visibili per la prima volta.
 let started = false
@@ -71,14 +73,7 @@ export function avviaPulsar(){
   function leave(i){
     const panel = panels[i]
     if(pinned || selected!==i || panel.contains(document.activeElement)) return
-    panel.classList.add('fading')
-    // Nessuna transizione se il movimento è ridotto o se la scheda
-    // non ha ancora raggiunto il primo fotogramma visibile.
-    const fade = panel.getAnimations().find(a=>a.transitionProperty==='--preview-opacity')
-    if(!fade) return closePreview()
-    fade.onfinish = ()=>{
-      if(selected===i && panel.classList.contains('fading')) closePreview()
-    }
+    dissolvi(panel,()=>closePreview())
   }
   signals.forEach((button,i)=>{
     const panel=panels[i]
@@ -117,11 +112,6 @@ export function avviaPulsar(){
   document.addEventListener('focusin',outside)
   window.addEventListener('hashchange',()=>{closePreview(); requestFrame()})
   compact.addEventListener('change',()=>closePreview())
-  document.querySelector('#lang').addEventListener('click',labelsForPanels)
-  function labelsForPanels(){
-    for(const panel of panels) panel.querySelector('.dismiss').setAttribute('aria-label',document.documentElement.lang==='it'?'Chiudi':'Close')
-  }
-  labelsForPanels()
 
   const results = document.querySelector('#results')
   const views = document.querySelectorAll('[data-view]')
@@ -151,7 +141,16 @@ export function avviaPulsar(){
     pulse = {start,end,distance}
     movePulse()
   }
-  new ResizeObserver(measurePulse).observe(results)
+  // Misura l'elenco solo dopo che il browser ha applicato lo stile Pulsar.
+  const pulseObserver = new ResizeObserver(measurePulse)
+  function watchPulse(){
+    pulseObserver.disconnect()
+    pulse = null
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(document.documentElement.dataset.stile==='pulsar') pulseObserver.observe(results)
+    }))
+  }
+  watchPulse()
   window.addEventListener('resize',measurePulse)
   window.addEventListener('scroll',()=>{
     if(selected>=0 && !panels[selected].matches(':modal')) closePreview()
@@ -323,6 +322,7 @@ export function avviaPulsar(){
   })
   document.querySelector('#mode').addEventListener('click',colors)
   document.addEventListener('nzq:stile',()=>{
+    watchPulse()
     closePreview()
     colors()
   })

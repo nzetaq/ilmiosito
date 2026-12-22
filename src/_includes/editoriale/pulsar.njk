@@ -23,16 +23,7 @@
           </span>
         </button>
       </h2>
-      <dialog class="preview" id="preview-{{ loop.index }}" aria-labelledby="heading-{{ loop.index }}">
-        <button class="dismiss" type="button" aria-label="Chiudi">×</button>
-        {% if a.scene %}<img class="scene" src="{{ a.scene }}" alt="">{% else %}{{ picture(a) }}{% endif %}
-        <div class="preview-body">
-          {{ meta(a) }}
-          <h3 id="heading-{{ loop.index }}">{{ tr(a.titolo,a.titoloEn) }}</h3>
-          <p>{{ tr(a.text,a.sommarioEn) }}</p>
-          <a {{ external(a) }} class="cta">{{ tr('Leggi su ','Read on ') }}{{ a.fonte }} {{ icon('out') }}</a>
-        </div>
-      </dialog>
+      {{ preview(a,loop.index) }}
     </article>
     {% endfor %}
   </div>

@@ -86,7 +86,8 @@ dialog::backdrop{background:#010413b0;backdrop-filter:blur(6px)}
 .preview-body h3{margin:12px 0;font-size:1.47rem;font-weight:500;line-height:1.15}
 .preview-body p{color:var(--muted);line-height:1.5;font-size:1rem}
 .preview .meta,.preview .meta strong{color:var(--tone);font-size:.69rem}
-.dismiss{width:40px;height:40px;background:#060b18db;color:white;position:absolute;z-index:1;right:12px;top:12px;border-radius:50%;font:400 1.6rem/1 var(--sans);border:1px solid #ffffff50}
+.dismiss{appearance:none;display:grid;place-items:center;width:40px;height:40px;background:#060b18db;color:white;position:absolute;z-index:1;right:12px;top:12px;border-radius:50%;border:1px solid #ffffff50}
+.dismiss .icon{width:20px;height:20px;stroke-width:3;stroke-linecap:round}
 .dismiss:hover{color:white;background:#2c3953}
 .cta{margin-top:22px;border-radius:32px;background:var(--tone,var(--accent));color:var(--bg);padding:13px 20px;font-family:var(--display)}
 .cta:hover{background:var(--ink)}
@@ -117,6 +118,20 @@ footer>span{font:400 .75rem var(--mono)}
 .page-motion.paused .icon:first-child,.page-motion:not(.paused) .icon:last-child{display:none}
 .page-motion .icon{width:16px;height:16px}
 /* Articoli */
+#sec-articoli .preview{--tone:var(--accent);width:min(380px,92vw);container-type:inline-size;background:color-mix(in srgb,var(--bg) 97%,var(--accent))}
+#sec-articoli .preview-body{padding:20px}
+#sec-articoli .preview-body p{text-wrap:pretty}
+.peek{display:none}
+@media(any-pointer:coarse),(hover:none),(max-width:720px){
+  .entry .meta{padding-right:44px}
+  .peek{display:grid;place-items:center;position:absolute;top:11px;right:0;width:44px;height:44px;color:var(--accent)}
+  .tiles .peek{right:6px;top:4px}
+  .peek .icon{width:20px;height:20px}
+}
+@container (max-width:340px){
+  #sec-articoli .preview-body{padding:14px}
+  #sec-articoli .preview-body p{font-size:.92rem}
+}
 .catalog{grid-template-columns:clamp(245px,23%,340px) minmax(0,1fr);gap:6%}
 .catalog aside{
   background:linear-gradient(125deg,var(--soft),transparent);
@@ -233,6 +248,8 @@ footer>span{font:400 .75rem var(--mono)}
   #motion span{gap:4px}
   .preview{max-height:88dvh}
   .preview-body{padding:18px}
+  #sec-articoli .preview-body{padding:clamp(12px,4vw,18px)}
+  #sec-articoli .preview-body p{font-size:clamp(.875rem,4vw,1rem)}
   .topics{margin-bottom:28px;padding-top:28px}
   .topics a{padding:8px 0}
   .page-head{min-height:108px}

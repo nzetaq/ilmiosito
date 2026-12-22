@@ -32,7 +32,9 @@ Le tre copertine si trovano in `src/_includes/editoriale/`. Per associare
 un articolo ai percorsi di lettura, inserire il nome del file senza
 estensione negli elenchi di `strumenti/edizione.mjs`. Le illustrazioni
 facoltative in `src/assets/img/copertine/` si chiamano `<slug>.webp`
-per Modello e `pulsar-<slug>.webp` per Pulsar.
+per la Home di Modello e `pulsar-<slug>.webp` per la Home di Pulsar.
+Solo Pulsar mostra le anteprime anche in **Articoli**, con le stesse
+immagini panoramiche in formato 2,55:1.
 
 ### Versione precedente
 
@@ -100,10 +102,17 @@ data: "2026-03"             # anno e mese
 ordine: 10                  # numero più alto = più in alto nell'elenco
 url: "https://…"            # facoltativo: dove si legge l'articolo
 sommarioEn: "One or two lines summing it up."   # facoltativo
+anteprima: "Una breve sintesi per il popup di Articoli."
+anteprimaEn: "A short summary for the article preview."
 ---
 
 Una o due righe che ne sintetizzano il contenuto.
 ```
+
+I campi `anteprima` e `anteprimaEn` sono facoltativi. Per ottenere
+4–5 righe nel popup, conviene restare intorno ai 150 caratteri
+e verificare entrambe le lingue. Se manca `anteprima`, il popup
+mostra il sommario dell'elenco.
 
 Il menu «Testata» si compone automaticamente dalle testate presenti
 negli articoli. Un nuovo `fonteId` aggiunge la voce corrispondente.
