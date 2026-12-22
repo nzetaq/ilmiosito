@@ -76,7 +76,10 @@ dialog{background:var(--panel);color:var(--ink);border:1px solid var(--edge);pad
 dialog::backdrop{background:#010413b0;backdrop-filter:blur(6px)}
 .preview{padding:0;width:min(410px,92vw);position:fixed;max-height:calc(100dvh - 40px);border-color:color-mix(in srgb,var(--tone) 48%,transparent);overflow:auto;overscroll-behavior:contain}
 .preview[open]{z-index:8}
-.preview:not(:modal){margin:0;inset:auto}
+/* Immagine, testo e sfondo sfocato sfumano insieme, senza ridimensionare la scheda. */
+@property --preview-opacity{syntax:"<number>";inherits:false;initial-value:1}
+.preview:not(:modal){margin:0;inset:auto;opacity:var(--preview-opacity,1)}
+.preview.fading{--preview-opacity:0}
 .preview .scene,.preview .picture{border-radius:inherit}
 .preview .scene{display:block;width:100%;aspect-ratio:2.55;object-fit:cover}
 .preview-body{padding:24px}
@@ -89,7 +92,11 @@ dialog::backdrop{background:#010413b0;backdrop-filter:blur(6px)}
 .cta:hover{background:var(--ink)}
 @media(prefers-reduced-motion:no-preference){
  .signal,.beacon:before,.entry{transition:color .22s,background .22s,border-color .22s,inset .22s}
- .preview[open]{animation:materialize .2s ease-out}
+ .preview[open]:not(:modal){transition:--preview-opacity .2s ease-out}
+ @starting-style{.preview[open]:not(:modal){--preview-opacity:0}}
+ /* Durante il passaggio dal titolo alla scheda l'opacità resta invariata. */
+ .preview[open].fading{transition:--preview-opacity .24s ease-in-out 90ms}
+ .preview:modal{animation:materialize .2s ease-out}
  @keyframes materialize{from{opacity:0;transform:scale(.97) translateY(6px)}}
 }
 .topics,.thesis-promo,footer,.entry,.result-head,details,.topics a,.filters button,#matches a{border-color:var(--edge)}
@@ -143,7 +150,6 @@ footer>span{font:400 .75rem var(--mono)}
 .tiles h2{font-size:1.46rem;margin:16px 0}
 .tiles .entry p{font-size:.96rem}
 /* Tesi */
-.reading-bar{position:fixed;top:0;left:0;background:linear-gradient(90deg,var(--accent),var(--mid),var(--violet));height:3px;width:100%;z-index:3;transform-origin:left}
 .paper{grid-template-columns:minmax(0,37%) minmax(0,1fr);gap:8%}
 .paper-info{padding:clamp(22px,2.6vw,42px);border:1px solid var(--edge);border-radius:18px;background:radial-gradient(ellipse at 0% 0%,var(--glow),transparent 80%),var(--soft)}
 .paper-info h2{font-size:clamp(2rem,3.15vw,3.45rem);font-weight:500;letter-spacing:-.055em}

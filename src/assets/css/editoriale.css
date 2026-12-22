@@ -218,7 +218,7 @@ dialog .result-head{border:0}
 .symbols{position:absolute}
 :root:not([data-stile=modello]) :is([data-design=modello],header .brand),
 :root:not([data-stile=manifesto]) :is([data-design=manifesto],header .firma,header>p),
-:root:not([data-stile=pulsar]) :is([data-design=pulsar],header .pulse-brand,.views,.reading-bar),
+:root:not([data-stile=pulsar]) :is([data-design=pulsar],header .pulse-brand,.views),
 :root[data-stile=pulsar] :is(.topics,.thesis-promo){display:none!important}
 
 header{z-index:5}

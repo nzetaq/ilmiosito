@@ -19,10 +19,9 @@ export function avviaPulsar(){
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
   const canvas = document.querySelector('#pulsar')
   const ctx = canvas.getContext('2d')
-  let selected = -1, pinned = false, timer, returning = false
+  let selected = -1, pinned = false, returning = false
 
   function closePreview(restore = false){
-    clearTimeout(timer)
     if(selected < 0) return
     const i = selected
     selected = -1
@@ -30,6 +29,8 @@ export function avviaPulsar(){
     signals[i].setAttribute('aria-expanded','false')
     returning = true
     panels[i].close()
+    // Ripristina l'opacità solo dopo aver nascosto il dialogo.
+    panels[i].classList.remove('fading')
     if(restore) signals[i].focus({preventScroll:true})
     returning = false
     requestFrame()
@@ -46,8 +47,8 @@ export function avviaPulsar(){
     panel.style.top = Math.max(16,Math.min(innerHeight-size.height-16,middle))+'px'
   }
   function preview(i, pin = false, modal = false){
-    clearTimeout(timer)
     if(selected===i){
+      panels[i].classList.remove('fading')
       if(pin) pinned = true
       return
     }
@@ -68,11 +69,16 @@ export function avviaPulsar(){
     requestFrame()
   }
   function leave(i){
-    if(pinned || selected!==i) return
-    clearTimeout(timer)
-    timer = setTimeout(()=>{
-      if(selected===i && !panels[i].contains(document.activeElement)) closePreview()
-    },450)
+    const panel = panels[i]
+    if(pinned || selected!==i || panel.contains(document.activeElement)) return
+    panel.classList.add('fading')
+    // Nessuna transizione se il movimento è ridotto o se la scheda
+    // non ha ancora raggiunto il primo fotogramma visibile.
+    const fade = panel.getAnimations().find(a=>a.transitionProperty==='--preview-opacity')
+    if(!fade) return closePreview()
+    fade.onfinish = ()=>{
+      if(selected===i && panel.classList.contains('fading')) closePreview()
+    }
   }
   signals.forEach((button,i)=>{
     const panel=panels[i]
@@ -88,7 +94,9 @@ export function avviaPulsar(){
       preview(i,true,compact.matches || e.pointerType==='touch')
       if(e.detail===0) panel.querySelector('.cta').focus({preventScroll:true})
     })
-    panel.addEventListener('pointerenter',()=>clearTimeout(timer))
+    const keepPreview = ()=>panel.classList.remove('fading')
+    panel.addEventListener('pointerenter',keepPreview)
+    panel.addEventListener('focusin',keepPreview)
     panel.addEventListener('pointerleave',()=>leave(i))
     panel.querySelector('.dismiss').onclick=()=>closePreview(true)
     panel.oncancel=e=>{e.preventDefault();closePreview(true)}
@@ -97,16 +105,6 @@ export function avviaPulsar(){
       const r=panel.getBoundingClientRect()
       if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) closePreview(true)
     }
-  })
-  // Mantiene aperta la scheda durante il percorso diagonale dal titolo al link.
-  sky.addEventListener('pointermove',e=>{
-    if(selected<0 || pinned || e.pointerType!=='mouse') return
-    const panel = panels[selected]
-    const title = signals[selected]
-    if(panel.contains(e.target) || title.contains(e.target)) return
-    const bounds=panel.getBoundingClientRect()
-    const towards=selected===1 ? e.movementX<0 : e.movementX>0
-    if(towards && e.clientY>=bounds.top && e.clientY<=bounds.bottom) leave(selected)
   })
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape' && selected>=0){ e.preventDefault(); closePreview(true) }
@@ -117,7 +115,7 @@ export function avviaPulsar(){
   }
   document.addEventListener('pointerdown',outside,true)
   document.addEventListener('focusin',outside)
-  window.addEventListener('hashchange',()=>{closePreview(); progress(); requestFrame()})
+  window.addEventListener('hashchange',()=>{closePreview(); requestFrame()})
   compact.addEventListener('change',()=>closePreview())
   document.querySelector('#lang').addEventListener('click',labelsForPanels)
   function labelsForPanels(){
@@ -131,19 +129,9 @@ export function avviaPulsar(){
     for(const item of views) item.setAttribute('aria-pressed',String(item===button))
     results.classList.toggle('tiles',button.dataset.view==='grid')
   }
-  const abstract = document.querySelector('.abstract')
-  const bar = document.querySelector('.reading-bar')
-  function progress(){
-    if(document.documentElement.dataset.page!=='tesi') return
-    const rect = abstract.getBoundingClientRect()
-    const read = Math.max(0, Math.min(1,(innerHeight-rect.top)/rect.height))
-    bar.style.transform = 'scaleX('+read+')'
-  }
   window.addEventListener('scroll',()=>{
-    progress()
     if(selected>=0 && !panels[selected].matches(':modal')) closePreview()
   },{passive:true})
-  new ResizeObserver(progress).observe(abstract)
 
   // Una superficie toroidale formata da filamenti, proiettata sul piano della pagina.
   const tau = Math.PI*2
@@ -304,7 +292,10 @@ export function avviaPulsar(){
   }
   for(const button of [motion,...diagrams]) button.onclick=()=>setPaused(!paused)
   document.querySelector('#lang').addEventListener('click',labelDiagrams)
-  reduce.addEventListener('change',()=>setPaused(reduce.matches))
+  reduce.addEventListener('change',()=>{
+    setPaused(reduce.matches)
+    if(reduce.matches && panels[selected]?.classList.contains('fading')) closePreview()
+  })
   document.querySelector('#mode').addEventListener('click',colors)
   document.addEventListener('nzq:stile',()=>{
     closePreview()
