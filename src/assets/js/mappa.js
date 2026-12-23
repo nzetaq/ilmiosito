@@ -32,9 +32,11 @@ export function avviaMappa(entries,tr){
   }
 
   function sky(){
-    const c=$('#sky'), ctx=c.getContext('2d'), w=c.parentElement.clientWidth, h=height
+    const c=$('#sky'), ctx=c.getContext('2d'), w=c.clientWidth, h=c.clientHeight
+    const padX=(w-width)/2, padY=(h-height)/2
     const dpr=Math.min(devicePixelRatio,2)
-    c.width=w*dpr;c.height=h*dpr;c.style.width=w+'px';c.style.height=h+'px';ctx.scale(dpr,dpr)
+    c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr)
+    ctx.translate(padX,padY)
     let seed=81256
     const random=()=>((seed=seed*16807%2147483647)/2147483647)
     const glow=(x,y,r,color)=>{
@@ -47,7 +49,7 @@ export function avviaMappa(entries,tr){
     glow(width*.28,height*.74,width*.34,'#382e652b')
     glow(width*.78,height*.75,width*.32,'#7542321e')
     for(let i=0;i<w*h/450;i++){
-      const x=random()*w,y=random()*h,s=random()**5
+      const x=random()*w-padX,y=random()*h-padY,s=random()**5
       ctx.fillStyle='rgba(195,218,252,'+(.11+random()*.45)+')'
       ctx.beginPath();ctx.arc(x,y,.23+s*.63,0,Math.PI*2);ctx.fill()
       if(s>.98){
@@ -282,6 +284,7 @@ export function avviaMappa(entries,tr){
     if(scale===1)tx=ty=0
     $('#plane').setAttribute('transform','translate('+tx+' '+ty+') scale('+scale+')')
     $('#net-minus').disabled=scale<=1;$('#net-plus').disabled=scale>=3.5
+    graph.classList.toggle('zoomed',scale>1)
     graph.style.touchAction=scale===1?'pan-y':'none'
   }
 

@@ -19,9 +19,28 @@
 #net-options button:hover,#net-options [aria-pressed=true]{background:var(--soft,#8881)}
 #net-options [aria-pressed=true]:after{content:'✓';margin-left:auto}
 #network{position:relative}
-#stage{position:relative;height:clamp(525px,calc(100svh - var(--head,86px) - 174px),1040px);overflow:hidden;isolation:isolate}
-#sky{position:absolute;inset:0;pointer-events:none;mask-image:radial-gradient(ellipse 68% 51% at center,#000 60%,transparent 100%)}
-#graph{position:absolute;width:100%;height:100%;inset:0;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+/* Il cielo e gli aloni proseguono oltre la superficie interattiva della mappa. */
+.net-field{
+  --space-x:min(4vw,84px);--space-y:clamp(72px,10svh,96px);
+  position:relative;overflow:hidden;pointer-events:none;
+  padding:var(--space-y) var(--space-x);
+  margin:calc(-1 * var(--space-y)) calc(-1 * var(--space-x))
+}
+#stage{position:relative;height:clamp(525px,calc(100svh - var(--head,86px) - 174px),1040px);isolation:isolate;pointer-events:auto}
+#sky{
+  position:absolute;inset:0;width:100%;height:100%;
+  mask-image:radial-gradient(ellipse 68% 50% at center,#000 60%,transparent),
+    linear-gradient(to right,transparent,#000 6% 94%,transparent);
+  mask-composite:intersect
+}
+#graph{position:absolute;width:100%;height:100%;inset:0;overflow:visible;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+/* Durante lo zoom sfuma i bordi senza far scorrere i nodi sopra i comandi. */
+#graph.zoomed{
+  overflow:hidden;
+  mask-image:linear-gradient(to right,transparent,#000 18px calc(100% - 18px),transparent),
+    linear-gradient(to bottom,transparent,#000 18px calc(100% - 18px),transparent);
+  mask-composite:intersect
+}
 #graph,#graph *{cursor:inherit}
 #graph .node{transition:opacity .24s}
 #graph .node text{font-family:var(--serif);font-weight:400;text-anchor:middle;fill:var(--ink);letter-spacing:.002em;pointer-events:bounding-box;transition:fill .16s}
@@ -45,7 +64,7 @@
 #graph .node.off,#graph .edge.off{visibility:hidden;pointer-events:none}
 :root:not(.night) #sky{opacity:.28;filter:invert(1)}
 :root:not(.night) #graph .node .aura{opacity:.53}
-.net-foot{justify-content:space-between;gap:14px;min-height:70px;border-top:1px solid var(--rule)}
+.net-foot{position:relative;justify-content:space-between;gap:14px;min-height:70px;border-top:1px solid var(--rule)}
 #net-legend{flex-wrap:wrap;gap:5px clamp(12px,1.55vw,26px)}
 #net-legend span{font-size:clamp(12px,.94vw,15px);gap:8px;white-space:nowrap;color:var(--muted)}
 .net-bead{display:inline-block;width:8px;height:8px;background:var(--tone);box-shadow:0 0 10px color-mix(in srgb,var(--tone) 40%,transparent);flex:none;border-radius:50%}
@@ -104,7 +123,8 @@ body:has(#net-popup:modal,#net-criteria:modal){overflow:hidden}
   .net-head button{font-size:.86rem;padding-inline:10px;gap:6px}
   #net-filter{padding-inline:9px}
   .net-actions{gap:6px}
-  #stage{margin-inline:calc((100% - 100vw)/2);height:clamp(510px,calc(100svh - 320px),780px)}
+  .net-field{--space-x:0px;margin-inline:calc((100% - 100vw)/2)}
+  #stage{height:clamp(510px,calc(100svh - 320px),780px)}
   .net-foot{padding-top:10px;justify-content:center;gap:10px}
   #net-legend{flex:none;column-gap:18px}
   #net-legend span{font-size:12px;gap:6px}

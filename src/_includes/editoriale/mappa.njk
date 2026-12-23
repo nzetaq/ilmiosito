@@ -24,10 +24,12 @@
 </dialog>
 <div id="network">
   <div id="net-current" hidden><span></span><button aria-label="Azzera filtri" data-en-etichetta="Clear filters">{{ icon('cross') }}</button></div>
-  <div id="stage">
+  <div class="net-field">
     <canvas id="sky" aria-hidden="true"></canvas>
-    <svg id="graph" role="group" aria-label="Mappa dei concetti" data-en-etichetta="Concept map" aria-describedby="net-hint"></svg>
-    <p id="net-none" hidden data-en="No articles match these filters.">Nessun articolo corrisponde ai filtri scelti.</p>
+    <div id="stage">
+      <svg id="graph" role="group" aria-label="Mappa dei concetti" data-en-etichetta="Concept map" aria-describedby="net-hint"></svg>
+      <p id="net-none" hidden data-en="No articles match these filters.">Nessun articolo corrisponde ai filtri scelti.</p>
+    </div>
   </div>
   <div class="net-foot">
     <div id="net-legend"></div>
