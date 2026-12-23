@@ -23,32 +23,28 @@
 #sky{position:absolute;inset:0;pointer-events:none;mask-image:radial-gradient(ellipse 68% 51% at center,#000 60%,transparent 100%)}
 #graph{position:absolute;width:100%;height:100%;inset:0;user-select:none;-webkit-user-select:none;touch-action:pan-y}
 #graph,#graph *{cursor:inherit}
-#graph .node{transition:opacity .2s}
-#graph .node text{font-family:var(--serif);font-weight:400;text-anchor:middle;fill:var(--ink);letter-spacing:.002em;pointer-events:bounding-box}
+#graph .node{transition:opacity .24s}
+#graph .node text{font-family:var(--serif);font-weight:400;text-anchor:middle;fill:var(--ink);letter-spacing:.002em;pointer-events:bounding-box;transition:fill .16s}
 #graph .node .outline{stroke:var(--bg);stroke-linejoin:round;stroke-width:4.5;pointer-events:none;opacity:.86}
-#graph .node .dot,#graph .node .aura{transform-box:fill-box;transform-origin:center;transition:transform .2s}
 #graph .node.start text,#graph .node.hot text,#graph .node:focus-visible text{fill:var(--tone);font-weight:600}
-#graph .node.hot .dot{transform:scale(1.16)}
-#graph .node.hot .aura{transform:scale(1.24)}
-#graph .node .orbit{display:none}
-#graph .node:is(.start,.hot,:focus-visible) .orbit{display:block}
+#graph .node .dot{transition:stroke .18s,stroke-opacity .18s}
+#graph .node.hot .dot{stroke:#fff;stroke-opacity:.72}
+#graph .node .orbit{opacity:0;pointer-events:none;transition:opacity .2s}
+#graph .node:is(.start,.hot,:focus-visible) .orbit{opacity:1}
 #graph .node:focus{outline:none}
 #graph .edge{pointer-events:none}
-#graph .wire{opacity:.55;fill:none;stroke-width:1;transition:opacity .2s,stroke-width .2s}
-#graph .edge.join .wire{opacity:.98;stroke-width:1.75}
-#graph .edge.dim .wire{opacity:.13}
+#graph .cast{fill:none;stroke:#030818;stroke-width:3;filter:blur(1.6px)}
+:root:not(.night) #graph .cast{stroke-opacity:.55}
+#graph .wire{opacity:.55;fill:none;stroke-width:1;transition:opacity .2s}
+#graph .edge.join .wire{opacity:.98}
+#graph .ribbon{opacity:.95;transition:opacity .2s}
+.night #graph .edge.join .wire{stroke:#fff;opacity:.5;stroke-width:.7}
+#graph .edge.dim :is(.wire,.ribbon){opacity:.13}
 #graph .node.dim{opacity:.55}
+#stage.still #graph *{transition:none}
 #graph .node.off,#graph .edge.off{visibility:hidden;pointer-events:none}
 :root:not(.night) #sky{opacity:.28;filter:invert(1)}
 :root:not(.night) #graph .node .aura{opacity:.53}
-#net-pointer{position:absolute;width:clamp(68px,6vw,84px);height:0;top:0;left:0;transform-origin:0 0;pointer-events:none;z-index:2;--ciclo:1.55s}
-#net-pointer svg{display:block;width:100%;height:auto;overflow:visible;translate:0 -35%;filter:drop-shadow(0 2px 2px #010619b3);animation:invito var(--ciclo) ease-in-out infinite}
-#net-pointer .bionic-light{animation:contatto var(--ciclo) ease-in-out infinite}
-@keyframes invito{0%,100%{transform:translateX(6px)}48%,58%{transform:translateX(0)}}
-@keyframes contatto{0%,100%{opacity:.24}48%,58%{opacity:1}}
-@media(any-pointer:fine){#graph .node.hot{cursor:none}}
-@media(prefers-reduced-motion:reduce){#net-pointer :is(svg,.bionic-light){animation:none!important}}
-#stage.still #net-pointer :is(svg,.bionic-light){animation:none}
 .net-foot{justify-content:space-between;gap:14px;min-height:70px;border-top:1px solid var(--rule)}
 #net-legend{flex-wrap:wrap;gap:5px clamp(12px,1.55vw,26px)}
 #net-legend span{font-size:clamp(12px,.94vw,15px);gap:8px;white-space:nowrap;color:var(--muted)}

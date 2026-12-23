@@ -5,7 +5,7 @@ export function avviaMappa(entries,tr){
   const $=s=>document.querySelector(s)
   const all=s=>document.querySelectorAll(s)
   const sourceSelect=$('#source')
-  const section=$('#sec-articoli'),graph=$('#graph'),stage=$('#stage'),hand=$('#net-pointer')
+  const section=$('#sec-articoli'),graph=$('#graph'),stage=$('#stage')
   const dialog=$('#net-popup'),criteria=$('#net-criteria'),menu=$('#net-options'),switcher=$('#net-view')
   const fields=$('.catalog aside'),catalog=$('#sec-articoli .catalog')
   const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
@@ -75,7 +75,7 @@ export function avviaMappa(entries,tr){
     width=stage.clientWidth;height=stage.clientHeight;portrait=width<652
     sky()
     const k=portrait?Math.min(1.25,width/390,height/540):Math.min(1.35,Math.max(.78,Math.min(width/990,height/660)))
-    const defs=Object.entries(groups).map(([id,{color}])=>
+    const defs=gradient('ombra-nodo','#000614',[[0,.95],[.42,.65],[1,0]])+Object.entries(groups).map(([id,{color}])=>
       gradient('aura-'+id,color,[[0,.6],[.23,.29],[.5,.08],[1,0]])+
       '<radialGradient id="orb-'+id+'" cx=".36" cy=".29" r=".74"><stop stop-color="#fff" stop-opacity=".94"/><stop offset=".48" stop-color="'+color+'"/><stop offset="1" stop-color="'+color+'" stop-opacity=".8"/></radialGradient>'
     ).join('')
@@ -91,6 +91,13 @@ export function avviaMappa(entries,tr){
       const size=center?(portrait?18:30):(portrait?13.5+count*.31:16.5+count*1.05)
       const font=Math.max(portrait?11.8:14,size*k)
       const r=radius*k, ring=r+6*k, color=n.color
+      n.radius=r
+      n.orbit=ring+8*k
+      n.followX=spring(32)
+      n.followY=spring(32)
+      n.elevation=spring(23)
+      n.depth=n.rise=0
+      n.magnification=1
       const twoLines=portrait||width<820
       const lines=twoLines&&['ia','modi','proprieta','test','lotta'].includes(n.id)?n.name.split(/ (?=[^ ]+$)/):[n.name]
       let dy=r+(center?13:6)*k+font*.77
@@ -99,12 +106,14 @@ export function avviaMappa(entries,tr){
       const cross = [0,90,180,270].map(a=>'<path transform="rotate('+a+')" d="M0 -'+(ring+2)+'v-6" stroke="'+color+'" opacity=".95"/>').join('')
       labels+='<g class="node '+(center?'start':'')+'" id="n-'+n.id+'" role="button" aria-haspopup="dialog" tabindex="0" aria-label="'+n.name+', '+quantity(count)+'" data-node="'+n.id+'">'+
         '<circle r="'+Math.max(17,ring+3)+'" fill="transparent"/>'+
+        '<ellipse class="shade" cy="'+(r*.29)+'" rx="'+(r*2.15)+'" ry="'+(r*.8)+'" fill="url(#ombra-nodo)" opacity="0" pointer-events="none"/>'+
+        '<g class="face">'+
         '<circle class="aura" r="'+(r*(center?5:4.7))+'" fill="url(#aura-'+n.group+')" pointer-events="none"/>'+
         '<circle r="'+(r+3*k)+'" fill="none" stroke="'+color+'" opacity=".4" stroke-width=".8"/>'+
         '<g class="orbit">'+
           '<circle r="'+(ring+2*k)+'" fill="none" stroke="'+color+'" stroke-width=".9"/>'+
-          '<circle r="'+(ring+8*k)+'" fill="none" stroke="'+color+'" stroke-dasharray="1 3" opacity=".8"/>'+cross+
-        '</g><circle r="'+r+'" fill="#121a27"/><circle class="dot" r="'+r+'" fill="url(#orb-'+n.group+')" stroke="'+color+'" stroke-width=".7"/>'+
+          '<circle r="'+n.orbit+'" fill="none" stroke="'+color+'" stroke-dasharray="1 3" opacity=".8"/>'+cross+
+        '</g><circle r="'+r+'" fill="#121a27"/><circle class="dot" r="'+r+'" fill="url(#orb-'+n.group+')" stroke="'+color+'" stroke-width=".7"/></g>'+
         '<text aria-hidden="true" class="outline" font-size="'+font+'">'+label+'</text><text font-size="'+font+'">'+label+'</text></g>'
     }
     let paths='',colors=''
@@ -113,45 +122,130 @@ export function avviaMappa(entries,tr){
       const bend=portrait?(smallBends[l.a+'_'+l.b]??l.bend):l.bend
       l.offset=bend*k*(portrait?.42:1)
       if(c!==C) colors+='<linearGradient gradientUnits="userSpaceOnUse" id="g'+l.id+'"><stop stop-color="'+c+'"/><stop offset="1" stop-color="'+C+'"/></linearGradient>'
-      paths+='<g class="edge" id="e-'+l.id+'" data-edge="'+l.id+'"><path class="wire" stroke="'+(c===C?c:'url(#g'+l.id+')')+'"/></g>'
+      const paint=c===C?c:'url(#g'+l.id+')'
+      paths+='<g class="edge" id="e-'+l.id+'" data-edge="'+l.id+'">'+
+        '<path class="cast"/><path class="ribbon" fill="'+paint+'"/><path class="wire" stroke="'+paint+'"/></g>'
     }
-    graph.innerHTML='<defs>'+defs+colors+'</defs><g id="plane">'+paths+labels+'</g>'
+    graph.innerHTML='<defs>'+defs+colors+'</defs><g id="plane"><g id="wires">'+paths+'</g>'+labels+'</g>'
     for(const n of nodes){
       n.el=$('#n-'+n.id)
+      n.face=n.el.querySelector('.face')
+      n.shade=n.el.querySelector('.shade')
       n.el.style.setProperty('--tone',n.color)
     }
     for(const l of links){
       l.el=$('#e-'+l.id)
+      l.wire=l.el.querySelector('.wire')
+      l.cast=l.el.querySelector('.cast')
+      l.ribbon=l.el.querySelector('.ribbon')
       l.gradient=$('#g'+l.id)
     }
     moveGraph(0)
     transform();highlight()
   }
 
-  // Ogni nodo ha il suo tempo. Quando il puntatore lo lascia, riparte da dove si era fermato.
-  const held=new Set()
+  // Molla a smorzamento critico. Conserva la velocità anche se il puntatore
+  // cambia direzione e usa il tempo effettivo fra due fotogrammi.
+  function spring(rate){
+    let value=0, velocity=0
+    return (target,seconds)=>{
+      if(paused){
+        velocity=0
+        return value=target
+      }
+      if(value===target && velocity===0)return value
+      const distance=value-target
+      const impulse=velocity+distance*rate
+      const decay=Math.exp(-rate*seconds)
+      value=target+(distance+impulse*seconds)*decay
+      velocity=(velocity-impulse*rate*seconds)*decay
+      if(Math.abs(value-target)<.0005 && Math.abs(velocity)<.01){
+        value=target
+        velocity=0
+      }
+      return value
+    }
+  }
+
+  let pointer=null
+
+  // La distanza si misura dalla posizione di riposo, in pixel dello schermo.
+  // Anche con lo zoom, la spinta si esaurisce al centro e al limite del raggio.
+  function follow(n,x,y,seconds){
+    let dx=0,dy=0
+    if(pointer && !paused && n.active.length){
+      const vx=pointer.x-(x*scale+tx), vy=pointer.y-(y*scale+ty)
+      const range=portrait?82:140
+      const weight=.34*Math.max(0,1-(vx*vx+vy*vy)/(range*range))**2
+      dx=vx*weight
+      dy=vy*weight
+    }
+    n.px=x+n.followX(dx,seconds)/scale
+    n.py=y+n.followY(dy,seconds)/scale
+  }
+
+  // Si solleva solo la sfera. Il titolo e il bersaglio del clic restano sul piano.
+  function lift(n,seconds){
+    const depth=n.elevation(n===hot?1:0,seconds)
+    if(!depth && !n.depth)return
+    n.depth=depth
+    const orbit=n.orbit*scale
+    const room=Math.max(0,n.py*scale+ty-orbit-2)
+    const amount=depth*Math.min(1,room/(n.radius+8+.56*orbit))
+    n.magnification=1+.56*amount
+    n.rise=(n.radius+8)*amount/scale
+    n.face.setAttribute('transform','translate(0 '+(-n.rise)+') scale('+n.magnification+')')
+    n.shade.setAttribute('opacity',amount)
+  }
+
+  // Le due sponde seguono le tangenti della curva. Il loro spessore varia
+  // con la profondità di ciascun estremo, anche nel passaggio tra due nodi.
+  function normal(dx,dy,halfWidth){
+    const size=halfWidth/(Math.hypot(dx,dy)||1)
+    return [-dy*size,dx*size]
+  }
+
+  function drawLink(l){
+    const a=byId[l.a], b=byId[l.b]
+    const x=a.px, y=a.py-a.rise, X=b.px, Y=b.py-b.rise
+    const offset=l.offset/Math.hypot(X-x,b.py-a.py)
+    const cx=(x+X)/2+(a.py-b.py)*offset
+    const floorY=(a.py+b.py)/2+(X-x)*offset
+    const cy=floorY-.3*(a.rise+b.rise)
+    l.wire.setAttribute('d','M'+x+','+y+' Q'+cx+','+cy+' '+X+','+Y)
+    const depth=Math.max(a.depth,b.depth)
+    if(depth){
+      const [ax,ay]=normal(cx-x,cy-y,(.55+1.12*a.depth)*a.magnification)
+      const [bx,by]=normal(X-cx,Y-cy,(.55+1.12*b.depth)*b.magnification)
+      const [mx,my]=normal(X-x,Y-y,.55+.62*(a.depth+b.depth))
+      l.ribbon.setAttribute('d',
+        'M'+(x+ax)+','+(y+ay)+' Q'+(cx+mx)+','+(cy+my)+' '+(X+bx)+','+(Y+by)+
+        ' L'+(X-bx)+','+(Y-by)+' Q'+(cx-mx)+','+(cy-my)+' '+(x-ax)+','+(y-ay)+'Z')
+      l.cast.setAttribute('d','M'+x+','+a.py+' Q'+cx+','+floorY+' '+X+','+b.py)
+      l.cast.setAttribute('opacity',.28*depth)
+    }else if(l.raised){
+      l.ribbon.removeAttribute('d')
+      l.cast.removeAttribute('d')
+    }
+    l.raised=depth>0
+    if(l.gradient){
+      l.gradient.setAttribute('x1',x);l.gradient.setAttribute('y1',y)
+      l.gradient.setAttribute('x2',X);l.gradient.setAttribute('y2',Y)
+    }
+  }
 
   function moveGraph(seconds){
     const focus=document.activeElement
     for(const [i,n] of nodes.entries()){
-      if(!held.has(n.id)&&focus!==n.el)n.time+=seconds
+      if(n!==hot&&focus!==n.el)n.time+=seconds
       const t=n.time, ramp=Math.min(1,t/3)
-      n.px=n.baseX+n.dx*ramp*Math.sin(2*Math.PI*t/(14+i%6)+2.4*i)
-      n.py=n.baseY+n.dy*ramp*Math.cos(2*Math.PI*t/(11+i%7)+1.7*i)
+      const x=n.baseX+n.dx*ramp*Math.sin(2*Math.PI*t/(14+i%6)+2.4*i)
+      const y=n.baseY+n.dy*ramp*Math.cos(2*Math.PI*t/(11+i%7)+1.7*i)
+      follow(n,x,y,seconds)
       n.el.setAttribute('transform','translate('+n.px+' '+n.py+')')
+      lift(n,seconds)
     }
-
-    for(const l of links){
-      const {px:x,py:y}=byId[l.a],{px:X,py:Y}=byId[l.b]
-      const b=l.offset/Math.hypot(X-x,Y-y)
-      const d='M'+x+','+y+' Q'+((X+x)/2+(y-Y)*b)+','+((Y+y)/2+(X-x)*b)+' '+X+','+Y
-      l.el.firstElementChild.setAttribute('d',d)
-
-      if(l.gradient){
-        l.gradient.setAttribute('x1',x);l.gradient.setAttribute('y1',y)
-        l.gradient.setAttribute('x2',X);l.gradient.setAttribute('y2',Y)
-      }
-    }
+    for(const l of links)drawLink(l)
   }
   const motion=$('#net-motion')
   let paused=reduceMotion.matches, inView=false, frame=0, previous
@@ -170,6 +264,7 @@ export function avviaMappa(entries,tr){
     stage.classList.toggle('still',paused)
     cancelAnimationFrame(frame)
     previous=undefined
+    if(paused&&width)moveGraph(0)
     if(!paused&&inView&&!document.hidden&&stage.clientWidth&&!document.querySelector(':modal'))frame=requestAnimationFrame(animate)
   }
   motion.onclick=()=>{paused=!paused;syncMotion()}
@@ -212,9 +307,10 @@ export function avviaMappa(entries,tr){
 
   function highlight(){
     const connected=new Set([hot?.id])
+    const wires=$('#wires')
     for(const l of links){
       const related=hot?.links.includes(l)&&l.active
-      if(related){connected.add(l.a);connected.add(l.b)}
+      if(related){connected.add(l.a);connected.add(l.b);wires.append(l.el)}
       l.el.classList.toggle('off',!l.active)
       l.el.classList.toggle('join',!!related)
       l.el.classList.toggle('dim',!!hot&&!related)
@@ -227,36 +323,29 @@ export function avviaMappa(entries,tr){
     }
   }
 
-  function clearHover(){
-    hand.hidden=true
-    held.clear()
-    if(hot){hot=null;highlight()}
+  function setHot(node){
+    if(hot===node)return
+    hot=node
+    highlight()
+    if(paused)moveGraph(0)
   }
-  // La punta resta sul bordo del nodo. In alto il polso si abbassa per rimanere in vista.
-  function point(n){
-    if(hot===n)return
-    clearHover();hot=n;held.add(n.id);highlight()
-    hand.hidden=false
-    const x=n.px*scale+tx, y=n.py*scale+ty
-    const r=Number(n.el.querySelector('.dot').getAttribute('r'))*1.16*scale+1
-    const reach=hand.offsetWidth+8
-    const side=x>width-r-reach?-1:1
-    const angle=Math.max(-.55,Math.min(.2,(.21*reach-y)/(r+reach)))
-    hand.style.setProperty('--tone',n.color)
-    hand.style.transform='translate('+(x+side*r*Math.cos(angle))+'px,'+(y+r*Math.sin(angle))+'px) scaleX('+side+') rotate('+angle+'rad)'
+
+  function clearHover(){
+    pointer=null
+    setHot(null)
   }
 
   function hover(e){
     if(e.pointerType==='touch'||e.buttons||drag||dialog.open)return
+    const rect=graph.getBoundingClientRect()
+    pointer={x:e.clientX-rect.left,y:e.clientY-rect.top}
     const target=e.target.closest('.node')
-    if(target)point(byId[target.dataset.node])
-    else clearHover()
+    setHot(target?byId[target.dataset.node]:null)
   }
   graph.addEventListener('pointerover',hover)
   graph.addEventListener('pointermove',hover)
   graph.addEventListener('pointerleave',clearHover)
-  graph.addEventListener('focusin',e=>{if(e.target.dataset.node)held.add(e.target.dataset.node)})
-  graph.addEventListener('focusout',e=>{if(!hot)held.clear()})
+  graph.addEventListener('pointercancel',clearHover)
   window.addEventListener('blur',clearHover)
 
   function show(n){
