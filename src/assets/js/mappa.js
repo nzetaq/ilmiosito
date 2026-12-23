@@ -188,7 +188,6 @@ export function avviaMappa(entries,tr){
     $('#plane').setAttribute('transform','translate('+tx+' '+ty+') scale('+scale+')')
     $('#net-minus').disabled=scale<=1;$('#net-plus').disabled=scale>=3.5
     graph.style.touchAction=scale===1?'pan-y':'none'
-    graph.style.cursor=scale===1?'default':'grab'
   }
 
   function zoom(next,x=width/2,y=height/2){
@@ -233,17 +232,18 @@ export function avviaMappa(entries,tr){
     held.clear()
     if(hot){hot=null;highlight()}
   }
-  // La punta resta ancorata al bordo del nodo anche con zoom o trascinamento.
-
+  // La punta resta sul bordo del nodo. In alto il polso si abbassa per rimanere in vista.
   function point(n){
-    if(hot!==n){clearHover();hot=n;held.add(n.id);highlight()}
+    if(hot===n)return
+    clearHover();hot=n;held.add(n.id);highlight()
+    hand.hidden=false
     const x=n.px*scale+tx, y=n.py*scale+ty
     const r=Number(n.el.querySelector('.dot').getAttribute('r'))*1.16*scale+1
-    const side=x>width-r-64?-1:1
-    const angle=y<r+44?0:-.53
+    const reach=hand.offsetWidth+8
+    const side=x>width-r-reach?-1:1
+    const angle=Math.max(-.55,Math.min(.2,(.21*reach-y)/(r+reach)))
     hand.style.setProperty('--tone',n.color)
     hand.style.transform='translate('+(x+side*r*Math.cos(angle))+'px,'+(y+r*Math.sin(angle))+'px) scaleX('+side+') rotate('+angle+'rad)'
-    hand.hidden=false
   }
 
   function hover(e){
