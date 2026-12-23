@@ -3,6 +3,7 @@ layout: layouts/base.njk
 permalink: /index.html
 editoriale: true
 modulo: editoriale
+foglioExtra: mappa
 senzaPiede: true
 titoloPagina: La Prassi o il Nulla · Luca Antonini
 ---
@@ -117,11 +118,7 @@ href="{{ a.url }}" target="_blank" rel="noopener"
   <a href="#tesi" class="thesis-promo"><span class="label">{{ tr(thesis.tipo,thesis.tipoEn) }}</span><span lang="en">{{ thesis.titolo }}</span>{{ icon('arrow') }}</a>
 </section>
 <section id="sec-articoli" hidden>
-  <div class="page-head">
-    <h1>{{ tr('Articoli','Articles') }}</h1>
-    <a href="#home">{{ project() }}</a>
-    {{ diagram('article-motion','wave',36) }}
-  </div>
+  {% include "editoriale/mappa.njk" %}
   <div class="catalog">
     <aside>
       <label class="field">{{ icon('search') }}<input type="search" id="query" placeholder="Cerca negli articoli" aria-label="Cerca negli articoli"></label>
@@ -142,14 +139,10 @@ href="{{ a.url }}" target="_blank" rel="noopener"
       <div class="result-head">
         <span id="count" role="status"></span>
         <button id="reset">{{ tr('Azzera filtri','Clear filters') }}</button>
-        <div class="views">
-          <button aria-pressed="true" data-view="list">{{ icon('sequence') }} {{ tr('Elenco','List') }}</button>
-          <button aria-pressed="false" data-view="grid">{{ icon('tiles') }} {{ tr('Griglia','Grid') }}</button>
-        </div>
       </div>
       <div id="results">
       {% for a in articles %}
-        <article class="entry" data-topics="{{ a.tags | join(' ') }}" data-source="{{ a.fonteId }}">
+        <article class="entry" data-slug="{{ a.slug }}" data-topics="{{ a.tags | join(' ') }}" data-source="{{ a.fonteId }}">
           {{ meta(a) }}
           <h2><a {{ external(a) }}>{{ tr(a.titolo,a.titoloEn) }} {{ icon('out') }}</a></h2>
           <button type="button" class="peek" aria-label="Anteprima di {{ a.titolo }}" data-en-etichetta="Preview of {{ a.titoloEn or a.titolo }}" aria-controls="preview-{{ a.slug }}" aria-haspopup="dialog" hidden>{{ icon('eye') }}</button>

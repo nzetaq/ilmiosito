@@ -2,6 +2,7 @@ import { applicaLingua, avviaLingua } from './lingua.js'
 import { avviaAnalisi } from './analisi.js'
 import { avviaPulsar } from './pulsar.js'
 import { avviaAnteprime } from './anteprime.js'
+import { avviaMappa } from './mappa.js'
 
 const root = document.documentElement
 const $ = s => document.querySelector(s)
@@ -299,6 +300,7 @@ $('#copy').onclick=async()=>{
   }
 }
 avviaLingua()
+avviaMappa(entries,tr)
 animateSun()
 animatePosters()
 design(root.dataset.stile)
