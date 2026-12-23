@@ -1,0 +1,45 @@
+{
+  "giorno": "2026-12-22",
+  "visite": 2,
+  "eventi": 0,
+  "pagine": [
+    {
+      "nome": "/ · home",
+      "titolo": "Luca Antonini — Home",
+      "visite": 2,
+      "unici": 0
+    }
+  ],
+  "paesi": [
+    {
+      "nome": "United States",
+      "titolo": "",
+      "visite": 3,
+      "unici": 0
+    }
+  ],
+  "provenienze": [
+    {
+      "nome": "",
+      "titolo": "",
+      "visite": 2,
+      "unici": 0
+    }
+  ],
+  "browser": [
+    {
+      "nome": "Chrome",
+      "titolo": "",
+      "visite": 3,
+      "unici": 0
+    }
+  ],
+  "sistemi": [
+    {
+      "nome": "Windows",
+      "titolo": "",
+      "visite": 3,
+      "unici": 0
+    }
+  ]
+}
