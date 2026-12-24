@@ -1,13 +1,13 @@
 /* Articoli */
 #sec-articoli{--rule:var(--edge,var(--line));--face:var(--display,var(--sans));--surface:var(--panel,var(--bg))}
-#sec-articoli:not([data-layout]) .net-actions,#sec-articoli[data-layout=map]>.catalog,#sec-articoli:not([data-layout=map]) :is(#network,#net-filter){display:none!important}
-.net-head,.net-actions,.net-row,.net-foot,.net-zoom,.net-head button,.net-kind,#net-legend,#net-legend span,#net-current{display:flex;align-items:center}
+#sec-articoli:not([data-layout]) .net-actions,#sec-articoli[data-layout=map] :is(.catalog,#article-motion),#sec-articoli:not([data-layout=map]) :is(#network,#net-filter){display:none!important}
+.net-head,.net-actions,.net-row,.net-foot,.net-zoom,.net-actions button,.net-kind,#net-legend,#net-legend span,#net-current{display:flex;align-items:center}
 .net-head{gap:20px;min-height:96px;position:relative;z-index:3}
 .net-head h1{font:500 clamp(2.4rem,3.55vw,3.5rem)/1 var(--face);letter-spacing:-.06em}
 #net-hint,#net-count{color:var(--muted);font:400 .9rem/1.35 var(--sans)}
 .net-actions{gap:10px;margin-left:auto}
-.net-head button,#net-done,#net-clear{font:500 .92rem var(--face);min-height:40px;padding:0 14px;gap:9px;border-radius:10px}
-.net-head button .icon{width:18px;height:18px}
+.net-actions button,#net-done,#net-clear{font:500 .92rem var(--face);min-height:40px;padding:0 14px;gap:9px;border-radius:10px}
+.net-actions button .icon{width:18px;height:18px}
 #net-view,#net-filter,.net-zoom,.net-close{border:1px solid var(--rule);background:var(--soft,transparent)}
 #net-view,#net-filter.on,#net-options [aria-pressed=true]{color:var(--accent)}
 #net-view:after{content:'';border:solid currentColor;border-width:0 1.5px 1.5px 0;width:6px;height:6px;transform:rotate(45deg);margin:-4px 1px 0 5px}
@@ -120,7 +120,7 @@ body:has(#net-popup:modal,#net-criteria:modal){overflow:hidden}
 @media(max-width:720px){
   .net-head{gap:6px;min-height:75px}
   .net-head h1{font-size:2rem}
-  .net-head button{font-size:.86rem;padding-inline:10px;gap:6px}
+  .net-actions button{font-size:.86rem;padding-inline:10px;gap:6px}
   #net-filter{padding-inline:9px}
   .net-actions{gap:6px}
   .net-field{--space-x:0px;margin-inline:calc((100% - 100vw)/2)}

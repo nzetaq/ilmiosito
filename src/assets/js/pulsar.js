@@ -12,7 +12,10 @@ export function avviaPulsar(){
   const panels = [...stage.querySelectorAll('.preview')]
   const motion = document.querySelector('#motion')
   const eclissi = document.querySelector('.eclissi')
+  const wave = document.querySelector('#article-motion')
   const thesis = document.querySelector('#thesis-motion')
+  const diagrams = [wave,thesis]
+  const lines = [...wave.querySelectorAll('.wave path')]
   const planes = [...thesis.querySelectorAll('.planes path')]
   const compact = matchMedia('(max-width: 720px)')
   const reduce = matchMedia('(prefers-reduced-motion: reduce)')
@@ -186,14 +189,16 @@ export function avviaPulsar(){
   }
   function labelDiagrams(){
     const label=motion.children[paused?1:0].textContent.trim()
-    thesis.title=label
-    thesis.setAttribute('aria-label',label)
+    for(const button of diagrams){
+      button.title=label
+      button.setAttribute('aria-label',label)
+    }
   }
   function setPaused(value){
     paused=value
     eclissi.classList.toggle('animato',!paused)
     stage.classList.toggle('paused',paused)
-    thesis.classList.toggle('paused',paused)
+    for(const button of diagrams) button.classList.toggle('paused',paused)
     labelDiagrams()
     requestFrame()
   }
@@ -211,7 +216,8 @@ export function avviaPulsar(){
       cursor.x+=(cursor.dx-cursor.x)*.075
       cursor.y+=(cursor.dy-cursor.y)*.075
     }
-    if(visible===thesis) drawPlanes(planes,t,cursor)
+    if(visible===wave) drawWave(lines,t,cursor)
+    else if(visible===thesis) drawPlanes(planes,t,cursor)
     else if(width) drawSky()
     if(!paused)requestFrame()
   }
@@ -294,7 +300,7 @@ export function avviaPulsar(){
     }
     ctx.restore()
   }
-  for(const area of [sky,thesis]){
+  for(const area of [sky,...diagrams]){
     area.addEventListener('pointermove',e=>{
       if(e.pointerType==='touch')return
       const box=area.getBoundingClientRect()
@@ -303,7 +309,7 @@ export function avviaPulsar(){
     })
     area.addEventListener('pointerleave',()=>{cursor.dx=cursor.dy=0})
   }
-  for(const button of [motion,thesis]) button.onclick=()=>setPaused(!paused)
+  for(const button of [motion,...diagrams]) button.onclick=()=>setPaused(!paused)
   document.querySelector('#lang').addEventListener('click',labelDiagrams)
   reduce.addEventListener('change',()=>{
     setPaused(reduce.matches)
@@ -317,7 +323,7 @@ export function avviaPulsar(){
   })
   document.addEventListener('visibilitychange',requestFrame)
   new ResizeObserver(measure).observe(canvas)
-  // Home e Tesi condividono il tempo e disegnano solo la grafica in vista.
+  // Le tre sezioni condividono il tempo e disegnano solo la grafica in vista.
   const observer=new IntersectionObserver(entries=>{
     for(const entry of entries){
       if(entry.isIntersecting)visible=entry.target
@@ -328,8 +334,10 @@ export function avviaPulsar(){
   })
   setPaused(paused)
   observer.observe(sky)
-  thesis.hidden=false
-  observer.observe(thesis)
+  for(const button of diagrams){
+    button.hidden=false
+    observer.observe(button)
+  }
 
   // Al rientro con Pulsar già scelto, il cursore può essere sul titolo
   // da prima che il browser abbia eseguito gli script della pagina.
@@ -337,6 +345,26 @@ export function avviaPulsar(){
     const hovered = signals.findIndex(button=>button.matches(':hover'))
     if(hovered>=0) preview(hovered)
   }
+}
+
+// Due onde a velocità diverse. L'ampiezza si annulla alle estremità.
+const samples=Array.from({length:99},(_,i)=>{
+  const u=(i+1)/100
+  return {x:(i+1)*9,u,amp:Math.sin(Math.PI*u)**2}
+})
+function drawWave(lines,t,cursor){
+  const phaseA=-.74*t-.66*cursor.x+.52*cursor.y
+  const phaseB=-1.05*t-cursor.x-.48*cursor.y
+  lines.forEach((path,i)=>{
+    const shift=i/(lines.length-1)
+    const a=phaseA+5*shift, b=phaseB-3*shift
+    let d='M0 95'
+    for(const {x,u,amp} of samples){
+      const y=95+amp*(32*Math.sin(13*u+a)+40*Math.cos(21*u+b)+18*shift)
+      d+='L'+x+' '+y.toFixed(2)
+    }
+    path.setAttribute('d',d+'L900 95')
+  })
 }
 
 // Rotazione dei rombi attorno all'asse verticale. La torsione cambia
