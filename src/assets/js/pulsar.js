@@ -189,16 +189,12 @@ export function avviaPulsar(){
   }
   function labelDiagrams(){
     const label=motion.children[paused?1:0].textContent.trim()
-    for(const button of diagrams){
-      button.title=label
-      button.setAttribute('aria-label',label)
-    }
+    for(const button of diagrams) button.setAttribute('aria-label',label)
   }
   function setPaused(value){
     paused=value
     eclissi.classList.toggle('animato',!paused)
     stage.classList.toggle('paused',paused)
-    for(const button of diagrams) button.classList.toggle('paused',paused)
     labelDiagrams()
     requestFrame()
   }

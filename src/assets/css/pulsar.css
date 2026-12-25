@@ -129,10 +129,6 @@ footer>span{font:400 .75rem var(--mono)}
 .page-head a{display:none}
 .page-motion{width:63%;height:100%;position:absolute;right:0;top:0}
 .page-motion>svg{display:block;width:100%;height:100%;fill:none;stroke-width:1;opacity:.76;filter:drop-shadow(0 0 10px var(--glow))}
-.page-motion span{position:absolute;right:0;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:32px;height:32px;background:var(--panel);border:1px solid var(--edge);border-radius:50%;color:var(--accent)}
-.page-motion:not(:hover,:focus-visible,.paused) span,
-.page-motion.paused .icon:first-child,.page-motion:not(.paused) .icon:last-child{display:none}
-.page-motion .icon{width:16px;height:16px}
 /* Articoli */
 #article-motion{position:relative;flex:1;min-width:0;height:clamp(108px,13vw,200px)}
 @media(max-width:600px){

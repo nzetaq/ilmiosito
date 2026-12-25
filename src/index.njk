@@ -57,7 +57,6 @@ href="{{ a.url }}" target="_blank" rel="noopener"
   <svg class="{{ shape }}" viewBox="0 0 900 190" aria-hidden="true">
     {% for i in range(count) %}<path stroke="{{ 'var(--accent)' if i < count / 2 else 'var(--violet)' }}"/>{% endfor %}
   </svg>
-  <span aria-hidden="true">{{ icon('pause') }}{{ icon('play') }}</span>
 </button>
 {%- endmacro %}
 {% macro topiclist() %}
