@@ -84,9 +84,8 @@ export function avviaMappa(entries,tr){
     let labels=''
     for(const n of nodes){
       const [u,v]=portrait?[n.mx,n.my]:[n.x,n.y]
-      const placed=n.placed?.portrait===portrait?n.placed:null
-      n.baseX=width*(placed?.x??u/(portrait?390:1000))
-      n.baseY=height*(placed?.y??v/(portrait?540:700))
+      n.baseX=width*u/(portrait?390:1000)
+      n.baseY=height*v/(portrait?540:700)
       const center=n.group==='centro', count=n.active.length
       const drift=k*(center ? .5 : 1)
       n.dx=drift*(portrait?2.2:7)
@@ -97,9 +96,7 @@ export function avviaMappa(entries,tr){
       const r=radius*k, ring=r+6*k, color=n.color
       n.radius=r
       n.orbit=ring+8*k
-      n.followX=spring(32)
-      n.followY=spring(32)
-      n.elevation=spring(23)
+      resetMotion(n)
       n.depth=n.rise=0
       n.magnification=1
       const twoLines=portrait||width<820
@@ -150,8 +147,8 @@ export function avviaMappa(entries,tr){
 
   // Molla a smorzamento critico. Conserva la velocità anche se il puntatore
   // cambia direzione e usa il tempo effettivo fra due fotogrammi.
-  function spring(rate){
-    let value=0, velocity=0
+  function spring(rate,value=0){
+    let velocity=0
     return (target,seconds)=>{
       if(paused){
         velocity=0
@@ -172,6 +169,52 @@ export function avviaMappa(entries,tr){
   }
 
   let pointer=null, drag=null
+
+  function resetPull(n){
+    n.pullX=spring(21,n.shiftX)
+    n.pullY=spring(21,n.shiftY)
+  }
+
+  function resetMotion(n){
+    n.followX=spring(32);n.followY=spring(32)
+    n.elevation=spring(23)
+    n.shiftX=n.shiftY=n.targetX=n.targetY=0
+    resetPull(n)
+  }
+
+  // La trazione si attenua prima che il nodo o il titolo escano dalla mappa.
+  function limitPull(delta,room){
+    return room>0?room*Math.tanh(delta/room):0
+  }
+
+  // Ogni nodo riceve lo spostamento dei vicini al fotogramma precedente.
+  // Calcoliamo tutte le mete prima di muoverli, senza privilegiare un ordine.
+  function pullNetwork(held){
+    const dx=held.px-drag.x,dy=held.py-drag.y
+    const limit=Math.min(width*.24,height*.29)
+    const gain=1/Math.sqrt(1+(dx*dx+dy*dy)/(limit*limit))
+    for(const n of nodes){
+      if(n===held||!n.active.length)continue
+      let x=0,y=0,total=0
+      for(const l of n.links){
+        if(!l.active)continue
+        const other=byId[l.a===n.id?l.b:l.a]
+        const direct=other===held
+        const sx=direct?dx*gain:other.shiftX,sy=direct?dy*gain:other.shiftY
+        // La trazione lungo il nesso è più forte di quella trasversale.
+        const ax=other.baseX-n.baseX,ay=other.baseY-n.baseY
+        const along=(sx*ax+sy*ay)/Math.max(1,ax*ax+ay*ay)
+        const weight=direct?5:1
+        x+=weight*(.67*sx+.33*ax*along)
+        y+=weight*(.67*sy+.33*ay*along)
+        total+=weight
+      }
+      // Il resto della forza richiama il nodo verso la sua posizione di riposo.
+      const strength=.6/(total||1)
+      n.targetX=limitPull(strength*x,(x<0?n.baseX:width-n.baseX)-n.side)
+      n.targetY=limitPull(strength*y,y<0?n.baseY-n.orbit-n.dy:height-n.baseY-n.bottom)
+    }
+  }
 
   // La distanza si misura dalla posizione di riposo, in pixel dello schermo.
   // Anche con lo zoom, la spinta si esaurisce al centro e al limite del raggio.
@@ -244,6 +287,10 @@ export function avviaMappa(entries,tr){
 
   function moveGraph(seconds){
     const focus=document.activeElement
+    const held=drag?.moved&&!paused?drag.node:null
+    if(held)pullNetwork(held)
+    // Durante la presa la risposta è rapida. Al rientro la molla ha più tempo.
+    const pullStep=held?seconds:seconds*.5
     for(const [i,n] of nodes.entries()){
       if(n===drag?.node)continue
       if(n!==hot&&focus!==n.el)n.time+=seconds
@@ -251,8 +298,12 @@ export function avviaMappa(entries,tr){
       const x=n.baseX+n.dx*ramp*Math.sin(2*Math.PI*t/(14+i%6)+2.4*i)
       const y=n.baseY+n.dy*ramp*Math.cos(2*Math.PI*t/(11+i%7)+1.7*i)
       follow(n,x,y,seconds)
+      n.shiftX=n.pullX(held?n.targetX:0,pullStep)
+      n.shiftY=n.pullY(held?n.targetY:0,pullStep)
+      n.px+=n.shiftX
+      n.py+=n.shiftY
       position(n)
-      lift(n,seconds)
+      lift(n,!hot&&(n.shiftX||n.shiftY)?pullStep:seconds)
     }
     for(const l of links)drawLink(l)
   }
@@ -273,13 +324,13 @@ export function avviaMappa(entries,tr){
     stage.classList.toggle('still',paused)
     cancelAnimationFrame(frame)
     previous=undefined
+    if(opener)return
     if(paused&&width)moveGraph(0)
     if(!paused&&inView&&!document.hidden&&stage.clientWidth&&!document.querySelector(':modal'))frame=requestAnimationFrame(animate)
   }
   motion.onclick=()=>{paused=!paused;syncMotion()}
   reduceMotion.addEventListener('change',()=>{paused=reduceMotion.matches;syncMotion()})
   document.addEventListener('visibilitychange',syncMotion)
-  dialog.addEventListener('close',syncMotion)
   new IntersectionObserver(([entry])=>{
     inView=entry.isIntersecting
     syncMotion()
@@ -338,17 +389,20 @@ export function avviaMappa(entries,tr){
       return
     }
     if(!drag.moved){
-      const label=n.el.querySelector('text').getBBox()
-      drag.side=Math.max(n.orbit,label.width/2)+n.dx
-      drag.bottom=label.y+label.height+n.dy
+      for(const p of nodes){
+        if(!p.active.length)continue
+        const label=p.el.querySelector('text').getBBox()
+        p.side=Math.max(p.orbit,label.width/2)+p.dx
+        p.bottom=label.y+label.height+p.dy
+      }
       drag.next=n.el.nextSibling
       n.el.parentNode.append(n.el)
       drag.moved=true
     }
     // Conserva il punto della presa e l'altezza della sfera anche con lo zoom.
     placeNode(n,
-      Math.max(drag.side,Math.min(width-drag.side,x+dx/scale)),
-      Math.max(n.orbit+n.rise,Math.min(height-drag.bottom,y+dy/scale)))
+      Math.max(n.side,Math.min(width-n.side,x+dx/scale)),
+      Math.max(n.orbit+n.rise,Math.min(height-n.bottom,y+dy/scale)))
   }
   graph.addEventListener('pointermove',moveDrag)
 
@@ -362,14 +416,18 @@ export function avviaMappa(entries,tr){
     if(moved){
       n.el.parentNode.insertBefore(n.el,next)
       if(released){
-        n.placed={x:n.px/width,y:n.py/height,portrait}
-        n.baseX=n.px;n.baseY=n.py
-        n.time=0
-        n.followX=spring(32);n.followY=spring(32)
-      }else placeNode(n,x,y)
+        // Il nodo in mano segue il puntatore direttamente. Conserviamo anche
+        // il suo scostamento, già parziale se lo si riafferra durante il rientro.
+        n.shiftX+=n.px-x
+        n.shiftY+=n.py-y
+        for(const node of nodes)resetPull(node)
+      }
     }
     if(released)show(n)
-    else clearHover()
+    else{
+      clearHover()
+      if(moved)moveGraph(0)
+    }
   }
   graph.addEventListener('pointerup',e=>{
     if(drag?.id!==e.pointerId)return
@@ -402,7 +460,7 @@ export function avviaMappa(entries,tr){
     if(hot===node)return
     hot=node
     highlight()
-    if(paused)moveGraph(0)
+    if(paused&&!opener)moveGraph(0)
   }
 
   function clearHover(){
@@ -458,8 +516,10 @@ export function avviaMappa(entries,tr){
     }
   })
   dialog.addEventListener('close',()=>{
+    fitGraph()
     opener?.el.focus({preventScroll:true})
     opener=null
+    syncMotion()
   })
   for(const modal of [dialog,criteria]){
     modal.querySelector('.net-close').onclick=()=>modal.close()
@@ -468,6 +528,12 @@ export function avviaMappa(entries,tr){
       const r=modal.getBoundingClientRect()
       if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()
     })
+  }
+
+  // Quando il popup nasconde la barra di scorrimento la mappa può allargarsi
+  // per un istante. Verifichiamo le dimensioni effettive solo alla chiusura.
+  function fitGraph(){
+    if(!dialog.open&&(width!==stage.clientWidth||height!==stage.clientHeight))resizeGraph()
   }
 
   function resizeGraph(){
@@ -566,10 +632,7 @@ export function avviaMappa(entries,tr){
   })
   new MutationObserver(refresh).observe(root,{attributes:true,attributeFilter:['class','data-stile']})
   for(const el of [criteria,$('#searchBox')])new MutationObserver(syncMotion).observe(el,{attributes:true,attributeFilter:['open']})
-  $('#net-reset').onclick=()=>{
-    for(const n of nodes)n.placed=null
-    resizeGraph()
-  }
+  $('#net-reset').onclick=resizeGraph
   for(const [id,factor] of [['plus',1.3],['minus',1/1.3]]){
     $('#net-'+id).onclick=()=>{finishDrag(false);clearHover();zoom(scale*factor)}
   }
@@ -581,7 +644,7 @@ export function avviaMappa(entries,tr){
     const r=graph.getBoundingClientRect()
     zoom(scale*Math.exp(-e.deltaY*.002),e.clientX-r.left,e.clientY-r.top)
   },{passive:false})
-  new ResizeObserver(()=>{if(width!==stage.clientWidth||height!==stage.clientHeight)resizeGraph()}).observe(stage)
+  new ResizeObserver(fitGraph).observe(stage)
   section.dataset.layout='map'
   $('#net-fields').append(fields)
   refresh()
