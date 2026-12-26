@@ -343,6 +343,14 @@
         media="{{ finestraFine }} and (min-resolution: 2dppx)">
   <link rel="preload" as="image" href="{{ base }}assets/img/mano-2x.svg"
         media="{{ finestraFine }} and (min-resolution: 2dppx)">
+  {% else %}
+  {# Entrambe le mani della mappa devono essere pronte alla prima presa. #}
+  {% for stato in ['aperta', 'presa'] %}
+  {% set mano = base ~ 'assets/img/pulsar-cursore-' ~ stato %}
+  <link rel="preload" as="image" href="{{ mano }}.png"
+        imagesrcset="{{ mano }}.png 1x, {{ mano }}-2x.png 2x"
+        media="(any-pointer: fine) and (prefers-contrast: no-preference) and (forced-colors: none)">
+  {% endfor %}
   {% endif %}
 
   {#- Perché il lettore di feed lo trovi da sé: chi incolla

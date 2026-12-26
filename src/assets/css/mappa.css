@@ -42,7 +42,7 @@
   mask-composite:intersect
 }
 #graph,#graph *{cursor:inherit}
-#graph .node{transition:opacity .24s}
+#graph .node{transition:opacity .24s;touch-action:none}
 #graph .node text{font-family:var(--serif);font-weight:400;text-anchor:middle;fill:var(--ink);letter-spacing:.002em;pointer-events:bounding-box;transition:fill .16s}
 #graph .node .outline{stroke:var(--bg);stroke-linejoin:round;stroke-width:4.5;pointer-events:none;opacity:.86}
 #graph .node.start text,#graph .node.hot text,#graph .node:focus-visible text{fill:var(--tone);font-weight:600}

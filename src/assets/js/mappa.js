@@ -84,7 +84,9 @@ export function avviaMappa(entries,tr){
     let labels=''
     for(const n of nodes){
       const [u,v]=portrait?[n.mx,n.my]:[n.x,n.y]
-      n.baseX=width*u/(portrait?390:1000); n.baseY=height*v/(portrait?540:700)
+      const placed=n.placed?.portrait===portrait?n.placed:null
+      n.baseX=width*(placed?.x??u/(portrait?390:1000))
+      n.baseY=height*(placed?.y??v/(portrait?540:700))
       const center=n.group==='centro', count=n.active.length
       const drift=k*(center ? .5 : 1)
       n.dx=drift*(portrait?2.2:7)
@@ -169,7 +171,7 @@ export function avviaMappa(entries,tr){
     }
   }
 
-  let pointer=null
+  let pointer=null, drag=null
 
   // La distanza si misura dalla posizione di riposo, in pixel dello schermo.
   // Anche con lo zoom, la spinta si esaurisce al centro e al limite del raggio.
@@ -210,7 +212,7 @@ export function avviaMappa(entries,tr){
   function drawLink(l){
     const a=byId[l.a], b=byId[l.b]
     const x=a.px, y=a.py-a.rise, X=b.px, Y=b.py-b.rise
-    const offset=l.offset/Math.hypot(X-x,b.py-a.py)
+    const offset=l.offset/Math.max(1,Math.hypot(X-x,b.py-a.py))
     const cx=(x+X)/2+(a.py-b.py)*offset
     const floorY=(a.py+b.py)/2+(X-x)*offset
     const cy=floorY-.3*(a.rise+b.rise)
@@ -236,15 +238,20 @@ export function avviaMappa(entries,tr){
     }
   }
 
+  function position(n){
+    n.el.setAttribute('transform','translate('+n.px+' '+n.py+')')
+  }
+
   function moveGraph(seconds){
     const focus=document.activeElement
     for(const [i,n] of nodes.entries()){
+      if(n===drag?.node)continue
       if(n!==hot&&focus!==n.el)n.time+=seconds
       const t=n.time, ramp=Math.min(1,t/3)
       const x=n.baseX+n.dx*ramp*Math.sin(2*Math.PI*t/(14+i%6)+2.4*i)
       const y=n.baseY+n.dy*ramp*Math.cos(2*Math.PI*t/(11+i%7)+1.7*i)
       follow(n,x,y,seconds)
-      n.el.setAttribute('transform','translate('+n.px+' '+n.py+')')
+      position(n)
       lift(n,seconds)
     }
     for(const l of links)drawLink(l)
@@ -255,7 +262,7 @@ export function avviaMappa(entries,tr){
   function animate(now){
     const dt=previous===undefined?0:Math.min(now-previous,80)/1000
     previous=now
-    if(!drag)moveGraph(dt)
+    if(!drag||drag.node)moveGraph(dt)
     frame=requestAnimationFrame(animate)
   }
 
@@ -293,20 +300,85 @@ export function avviaMappa(entries,tr){
     scale=Math.max(1,Math.min(3.5,next))
     tx=x-(x-tx)*scale/before;ty=y-(y-ty)*scale/before;transform()
   }
-  let drag=null, dragged=false
+
+  // Sui gruppi SVG touch-action da solo non basta. Evita sia lo scroll
+  // durante la presa sia un secondo clic sul popup appena aperto.
+  graph.addEventListener('touchstart',e=>{
+    if(e.cancelable&&e.target.closest('.node'))e.preventDefault()
+  },{passive:false})
+
+  // La pressione decide cosa si sposta. Sullo sfondo si può solo
+  // scorrere una mappa ingrandita, anche passando sopra altri nodi.
   graph.addEventListener('pointerdown',e=>{
-    dragged=false
-    if(scale>1)drag={x:e.clientX,y:e.clientY,tx,ty}
+    if(drag||!e.isPrimary||e.button!==0||dialog.open)return
+    const node=byId[e.target.closest('.node')?.dataset.node]
+    if(!node&&scale===1)return
+    graph.setPointerCapture(e.pointerId)
+    pointer=null
+    setHot(node??null)
+    drag={id:e.pointerId,node,startX:e.clientX,startY:e.clientY,
+      x:node?node.px:tx,y:node?node.py:ty,moved:false}
+    if(node)graph.classList.add('holding')
   })
-  graph.addEventListener('pointermove',e=>{
-    if(!drag)return
-    const dx=e.clientX-drag.x,dy=e.clientY-drag.y
-    if(Math.hypot(dx,dy)>5){
-      clearHover();graph.setPointerCapture(e.pointerId);dragged=true
-      tx=drag.tx+dx;ty=drag.ty+dy;transform()
+
+  function placeNode(n,x,y){
+    n.px=x;n.py=y
+    position(n)
+    for(const l of n.links)drawLink(l)
+  }
+
+  function moveDrag(e){
+    if(drag?.id!==e.pointerId)return
+    const {node:n,x,y,startX,startY}=drag
+    const dx=e.clientX-startX,dy=e.clientY-startY
+    if(!drag.moved&&Math.hypot(dx,dy)<3)return
+    if(!n){
+      drag.moved=true
+      tx=x+dx;ty=y+dy;transform()
+      return
     }
+    if(!drag.moved){
+      const label=n.el.querySelector('text').getBBox()
+      drag.side=Math.max(n.orbit,label.width/2)+n.dx
+      drag.bottom=label.y+label.height+n.dy
+      drag.next=n.el.nextSibling
+      n.el.parentNode.append(n.el)
+      drag.moved=true
+    }
+    // Conserva il punto della presa e l'altezza della sfera anche con lo zoom.
+    placeNode(n,
+      Math.max(drag.side,Math.min(width-drag.side,x+dx/scale)),
+      Math.max(n.orbit+n.rise,Math.min(height-drag.bottom,y+dy/scale)))
+  }
+  graph.addEventListener('pointermove',moveDrag)
+
+  function finishDrag(released){
+    if(!drag)return
+    const {node:n,id,x,y,moved,next}=drag
+    drag=null
+    graph.classList.remove('holding')
+    if(graph.hasPointerCapture(id))graph.releasePointerCapture(id)
+    if(!n)return
+    if(moved){
+      n.el.parentNode.insertBefore(n.el,next)
+      if(released){
+        n.placed={x:n.px/width,y:n.py/height,portrait}
+        n.baseX=n.px;n.baseY=n.py
+        n.time=0
+        n.followX=spring(32);n.followY=spring(32)
+      }else placeNode(n,x,y)
+    }
+    if(released)show(n)
+    else clearHover()
+  }
+  graph.addEventListener('pointerup',e=>{
+    if(drag?.id!==e.pointerId)return
+    moveDrag(e)
+    finishDrag(true)
   })
-  for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,()=>{drag=null})
+  for(const type of ['pointercancel','lostpointercapture'])graph.addEventListener(type,e=>{
+    if(drag?.id===e.pointerId)finishDrag(false)
+  })
 
   function highlight(){
     const connected=new Set([hot?.id])
@@ -347,9 +419,9 @@ export function avviaMappa(entries,tr){
   }
   graph.addEventListener('pointerover',hover)
   graph.addEventListener('pointermove',hover)
-  graph.addEventListener('pointerleave',clearHover)
-  graph.addEventListener('pointercancel',clearHover)
-  window.addEventListener('blur',clearHover)
+  graph.addEventListener('pointerleave',()=>{if(!drag)clearHover()})
+  window.addEventListener('blur',()=>{finishDrag(false);clearHover()})
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)finishDrag(false)})
 
   function show(n){
     if(!n?.active.length||dialog.open)return
@@ -377,10 +449,11 @@ export function avviaMappa(entries,tr){
     syncMotion()
   }
   graph.addEventListener('click',e=>{
-    if(!dragged)show(byId[e.target.closest('.node')?.dataset.node])
+    // Le attivazioni assistive possono arrivare senza eventi del puntatore.
+    if(e.detail===0)show(byId[e.target.closest('.node')?.dataset.node])
   })
   graph.addEventListener('keydown',e=>{
-    if(e.target.dataset.node&&['Enter',' '].includes(e.key)){
+    if(!drag&&e.target.dataset.node&&['Enter',' '].includes(e.key)){
       e.preventDefault();show(byId[e.target.dataset.node])
     }
   })
@@ -398,6 +471,7 @@ export function avviaMappa(entries,tr){
   }
 
   function resizeGraph(){
+    finishDrag(false)
     if(!stage.clientWidth||!stage.clientHeight)return
     clearHover()
     scale=1;tx=ty=0
@@ -477,6 +551,7 @@ export function avviaMappa(entries,tr){
   for(const b of menu.children)b.onclick=()=>{layout(b.dataset.layout);switcher.focus({preventScroll:true})}
   for(const type of ['pointerdown','focusin'])document.addEventListener(type,e=>{if(!e.target.closest('.net-picker'))toggleMenu(false)})
   document.addEventListener('keydown',e=>{
+    if(e.key==='Escape')finishDrag(false)
     if(e.key==='Escape'&&!menu.hidden){toggleMenu(false);switcher.focus()}
   })
   $('#net-filter').onclick=()=>{criteria.showModal();if(matchMedia('(pointer:fine)').matches)$('#query').focus()}
@@ -487,16 +562,22 @@ export function avviaMappa(entries,tr){
   document.addEventListener('nzq:lingua',refresh)
   document.addEventListener('nzq:sezione',e=>{
     if(e.detail.id==='articoli')layout('map')
-    else{dialog.close();criteria.close();toggleMenu(false)}
+    else{finishDrag(false);dialog.close();criteria.close();toggleMenu(false)}
   })
   new MutationObserver(refresh).observe(root,{attributes:true,attributeFilter:['class','data-stile']})
   for(const el of [criteria,$('#searchBox')])new MutationObserver(syncMotion).observe(el,{attributes:true,attributeFilter:['open']})
-  for(const [id,factor] of [['plus',1.3],['minus',1/1.3],['reset',0]]){
-    $('#net-'+id).onclick=()=>{clearHover();zoom(scale*factor)}
+  $('#net-reset').onclick=()=>{
+    for(const n of nodes)n.placed=null
+    resizeGraph()
+  }
+  for(const [id,factor] of [['plus',1.3],['minus',1/1.3]]){
+    $('#net-'+id).onclick=()=>{finishDrag(false);clearHover();zoom(scale*factor)}
   }
   graph.addEventListener('wheel',e=>{
     if(!e.ctrlKey&&!e.metaKey)return
-    e.preventDefault();clearHover()
+    e.preventDefault()
+    if(drag)return
+    clearHover()
     const r=graph.getBoundingClientRect()
     zoom(scale*Math.exp(-e.deltaY*.002),e.clientX-r.left,e.clientY-r.top)
   },{passive:false})

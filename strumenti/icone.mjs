@@ -26,7 +26,10 @@ export async function generaIcone(output) {
   const marchio = sharp('src/assets/img/favicon.svg', { density: 576 })
   const png = lato => marchio.clone().resize(lato, lato).png()
   // Le coordinate di puntamento rimangono in pixel CSS anche sugli schermi Retina.
-  const cursori = ['pulsar-cursore', 'pulsar-cursore-link', 'pulsar-cursore-testo'].flatMap(nome => {
+  const cursori = [
+    'pulsar-cursore', 'pulsar-cursore-link', 'pulsar-cursore-testo',
+    'pulsar-cursore-aperta', 'pulsar-cursore-presa'
+  ].flatMap(nome => {
     const disegno = sharp(`src/assets/img/${nome}.svg`, { density: 288 })
     return [1, 2].map(scala => disegno.clone().resize(28 * scala).png()
       .toFile(join(output, 'assets/img', `${nome}${scala === 2 ? '-2x' : ''}.png`)))
