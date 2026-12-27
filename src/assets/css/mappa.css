@@ -4,7 +4,7 @@
 .net-head,.net-actions,.net-row,.net-foot,.net-zoom,.net-actions button,.net-kind,#net-legend,#net-legend span,#net-current{display:flex;align-items:center}
 .net-head{gap:20px;min-height:96px;position:relative;z-index:3}
 .net-head h1{font:500 clamp(2.4rem,3.55vw,3.5rem)/1 var(--face);letter-spacing:-.06em}
-#net-hint,#net-count{color:var(--muted);font:400 .9rem/1.35 var(--sans)}
+#net-count{color:var(--muted);font:400 .9rem/1.35 var(--sans)}
 .net-actions{gap:10px;margin-left:auto}
 .net-actions button,#net-done,#net-clear{font:500 .92rem var(--face);min-height:40px;padding:0 14px;gap:9px;border-radius:10px}
 .net-actions button .icon{width:18px;height:18px}
@@ -68,7 +68,6 @@
 #net-legend{flex-wrap:wrap;gap:5px clamp(12px,1.55vw,26px)}
 #net-legend span{font-size:clamp(12px,.94vw,15px);gap:8px;white-space:nowrap;color:var(--muted)}
 .net-bead{display:inline-block;width:8px;height:8px;background:var(--tone);box-shadow:0 0 10px color-mix(in srgb,var(--tone) 40%,transparent);flex:none;border-radius:50%}
-#net-hint{font-size:.85rem;text-align:center}
 .net-zoom{padding:3px;flex-shrink:0;border-radius:24px}
 .net-zoom button,.net-close,#net-current button{width:36px;height:34px;display:grid;place-items:center;border-radius:50%}
 .net-zoom button:hover:not(:disabled),.net-close:hover{background:var(--soft,#8881)}
@@ -110,7 +109,6 @@ body:has(#net-popup:modal,#net-criteria:modal){overflow:hidden}
 @media(min-width:1181px) and (max-height:785px){.net-head{min-height:74px}.net-head h1{font-size:2.55rem}#stage{height:max(490px,calc(100svh - 230px))}.net-foot{min-height:64px}}
 @media(max-width:1180px){
   .net-foot{flex-wrap:wrap;gap:8px 14px;padding-top:12px}
-  #net-hint{order:-1;width:100%}
   #net-legend{flex:1}
 }
 @media(max-width:900px){
@@ -128,7 +126,6 @@ body:has(#net-popup:modal,#net-criteria:modal){overflow:hidden}
   .net-foot{padding-top:10px;justify-content:center;gap:10px}
   #net-legend{flex:none;column-gap:18px}
   #net-legend span{font-size:12px;gap:6px}
-  #net-hint{font-size:.82rem}
   .net-popup-head{padding:14px 18px}
   #net-list{padding:0 17px 4px}
   #net-list a{gap:12px;padding:14px 0}
