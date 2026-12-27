@@ -7,6 +7,7 @@ dai dati di GoatCounter. Un file per giornata; qui il riepilogo.
 
 | Giorno | Visite | Sezione più letta |
 | --- | ---: | --- |
+| [2026-12-26](2026-12-26.md) | 0 | — |
 | [2026-12-25](2026-12-25.md) | 0 | — |
 | [2026-12-24](2026-12-24.md) | 0 | — |
 | [2026-12-23](2026-12-23.md) | 2 | / · home |
@@ -66,7 +67,6 @@ dai dati di GoatCounter. Un file per giornata; qui il riepilogo.
 | [2026-10-30](2026-10-30.md) | 0 | — |
 | [2026-10-29](2026-10-29.md) | 2 | /articoli |
 | [2026-10-28](2026-10-28.md) | 1 | / · home |
-| [2026-10-27](2026-10-27.md) | 0 | — |
 
 ---
 
