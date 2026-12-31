@@ -43,9 +43,10 @@
 }
 #graph,#graph *{cursor:inherit}
 #graph .node{transition:opacity .24s;touch-action:none}
-#graph .node text{font-family:var(--serif);font-weight:400;text-anchor:middle;fill:var(--ink);letter-spacing:.002em;pointer-events:bounding-box;transition:fill .16s}
+#graph .node text{font-family:var(--face);font-weight:400;text-anchor:middle;fill:var(--ink);letter-spacing:.002em;pointer-events:bounding-box;transition:fill .16s}
 #graph .node .outline{stroke:var(--bg);stroke-linejoin:round;stroke-width:4.5;pointer-events:none;opacity:.86}
 #graph .node.start text,#graph .node.hot text,#graph .node:focus-visible text{fill:var(--tone);font-weight:600}
+#graph .node.start text{letter-spacing:-.048em}
 #graph .node .dot{transition:stroke .18s,stroke-opacity .18s}
 #graph .node.hot .dot{stroke:#fff;stroke-opacity:.72}
 #graph .node .orbit{opacity:0;pointer-events:none;transition:opacity .2s}
@@ -95,13 +96,13 @@ body:has(#net-popup:modal,#net-criteria:modal){overflow:hidden}
 .net-popup-head{padding:20px 26px 19px;border-bottom:1px solid var(--rule);background:linear-gradient(120deg,color-mix(in srgb,var(--tone) 10%,transparent),transparent)}
 .net-close{width:36px;height:36px;flex:none}
 .net-kind{gap:10px;font:600 .72rem/1.2 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--tone)}
-#net-concept{font:600 clamp(2rem,4vw,2.7rem)/1.07 var(--serif);letter-spacing:-.025em;margin:10px 0 6px}
+#net-concept{font:600 clamp(2rem,4vw,2.7rem)/1.07 var(--face);letter-spacing:-.025em;margin:10px 0 6px}
 #net-list{padding:0 26px 6px;margin:0;list-style:none;overflow:auto;overscroll-behavior:contain}
 #net-list li+li{border-top:1px solid var(--rule)}
 #net-list a{display:flex;align-items:center;gap:17px;padding:clamp(9px,calc(3svh - 15px),17px) 0}
 #net-list a:focus-visible{outline-offset:-1px}
 #net-list img{width:80px;height:55px;flex:none;object-fit:cover;border-radius:8px}
-#net-list .net-title{font:600 1.31rem/1.1 var(--serif);letter-spacing:-.016em;text-wrap:pretty;display:block}
+#net-list .net-title{font:600 1.31rem/1.1 var(--face);letter-spacing:-.016em;text-wrap:pretty;display:block}
 #net-list small{display:block;color:var(--muted);font:400 .78rem/1.25 var(--sans);margin-bottom:5px}
 #net-list .icon{width:17px;height:17px;margin-left:auto;color:var(--tone)}
 #net-list a:hover{color:var(--tone)}

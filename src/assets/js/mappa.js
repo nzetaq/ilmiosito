@@ -100,7 +100,7 @@ export function avviaMappa(entries,tr){
       n.depth=n.rise=0
       n.magnification=1
       const twoLines=portrait||width<820
-      const lines=twoLines&&['ia','modi','proprieta','test','lotta'].includes(n.id)?n.name.split(/ (?=[^ ]+$)/):[n.name]
+      const lines=twoLines&&['ia','modi','proprieta','test','lotta','mistico'].includes(n.id)?n.name.split(/ (?=[^ ]+$)/):[n.name]
       let dy=r+(center?13:6)*k+font*.77
       if(portrait)dy=r+4*k+font*.77
       const label=lines.map((s,i)=>'<tspan x="0" y="'+(dy+font*i*.95)+'">'+s+'</tspan>').join('')
